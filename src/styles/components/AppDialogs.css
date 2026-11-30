@@ -96,6 +96,12 @@
     font-size: 14px;
     box-shadow: var(--shadow-dropdown);
     animation: ao-toast-in 0.2s ease-out;
+    /* a button so it can be tapped closed (the list itself ignores clicks) */
+    border: 0;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
 }
 
 .ao-toast i {

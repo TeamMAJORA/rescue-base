@@ -368,6 +368,10 @@ export default function StaffDashboard({ setPage }) {
     }
 
     // Clicking a notification: mark it read (if saved), then open its page
+    function closeNotificationPanel() {
+        setNotifOpen(false);
+    }
+
     async function openNotification(notification) {
         if (notification.savedId) {
             await markNotificationRead(notification.savedId).catch((error) =>
@@ -855,6 +859,7 @@ export default function StaffDashboard({ setPage }) {
                                 unreadCount={notifications.filter((item) => item.savedId && !item.read).length}
                                 onItemClick={openNotification}
                                 onMarkAllRead={handleMarkAllRead}
+                                onClose={closeNotificationPanel}
                             />
                         )}
                     </div>

@@ -1390,6 +1390,10 @@ async function fetchPets({ silent = false } = {}) {
         await loadNotifications();
     }
 
+    function closeNotificationPanel() {
+        setNotificationOpen(false);
+    }
+
     async function handleNotificationClick(notification) {
         if (!notification.read && token) {
             try {
@@ -1436,7 +1440,19 @@ async function fetchPets({ silent = false } = {}) {
             case "lost_found_update":
                 setActiveAdopterPage("lost-found");
                 break;
-                                
+
+            case "role_application":
+                setActiveAdopterPage("role-application");
+                break;
+
+            case "donation_update":
+                setActiveAdopterPage("donation-history");
+                break;
+
+            case "feedback_reply":
+                setActiveAdopterPage("feedback");
+                break;
+
             default:
                 setActiveAdopterPage("overview");
                 break;
@@ -1495,6 +1511,21 @@ async function fetchPets({ silent = false } = {}) {
         // Older versions kept the quiz in the browser, shared by everyone on this computer
         localStorage.removeItem("rescuebase_matchmaking_quiz");
         localStorage.removeItem("rescuebase_matchmaking_results");
+    }, [savedEmail, signedOut]);
+
+    // New notifications show up without a reload: check every minute while the tab is visible
+    useEffect(() => {
+        if (isWrongRole || signedOut) {
+            return;
+        }
+
+        const timer = setInterval(() => {
+            if (document.visibilityState === "visible") {
+                loadNotifications();
+            }
+        }, 60000);
+
+        return () => clearInterval(timer);
     }, [savedEmail, signedOut]);
 
     // Keep pet availability fresh
@@ -1753,12 +1784,15 @@ async function fetchPets({ silent = false } = {}) {
                             className={`adopter-notification-btn ${notificationOpen ? "open" : ""}`}
                             aria-label="Notifications"
                             title="Notifications"
-                            onClick={() =>
+                            onClick={() => {
+                                if (!notificationOpen) {
+                                    loadNotifications();
+                                }
                                 setNotificationOpen(
                                     (current) =>
                                         !current
-                                )
-                            }
+                                );
+                            }}
                         >
                             <img
                                 className="adopter-notification-icon icon-default"
@@ -1783,6 +1817,7 @@ async function fetchPets({ silent = false } = {}) {
                                 items={notifications.map((notification) => ({ ...notification, id: notification._id }))}
                                 unreadCount={unreadCount}
                                 onItemClick={handleNotificationClick}
+                                onClose={closeNotificationPanel}
                                 onMarkAllRead={handleMarkAllRead}
                             />
                         )}

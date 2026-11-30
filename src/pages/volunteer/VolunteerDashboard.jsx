@@ -251,6 +251,10 @@ export default function VolunteerDashboard({ setPage }) {
         await loadNotifications();
     }
 
+    function closeNotificationPanel() {
+        setNotifOpen(false);
+    }
+
     async function handleNotificationClick(notification) {
         const token = localStorage.getItem("token");
 
@@ -302,6 +306,9 @@ export default function VolunteerDashboard({ setPage }) {
             case "adoption_update":
                 openAdopterPage("browse-pets");
                 break;
+            case "feedback_reply":
+                setActiveStaffPage("feedback");
+                break;
             default:
                 setActiveStaffPage("overview");
                 break;
@@ -345,10 +352,17 @@ export default function VolunteerDashboard({ setPage }) {
         }
     }
 
+    // New notifications show up without a reload: check every minute while the tab is visible
     useEffect(() => {
         if (isWrongRole || signedOut || maintenance) return;
 
         loadNotifications();
+
+        const timer = setInterval(() => {
+            if (document.visibilityState === "visible") loadNotifications();
+        }, 60000);
+
+        return () => clearInterval(timer);
     }, [signedOut, maintenance]);
 
 
@@ -551,9 +565,10 @@ export default function VolunteerDashboard({ setPage }) {
                             type="button"
                             aria-label="Notifications"
                             title="Notifications"
-                            onClick={() =>
-                                setNotifOpen((current) => !current)
-                            }
+                            onClick={() => {
+                                if (!notifOpen) loadNotifications();
+                                setNotifOpen((current) => !current);
+                            }}
                         >
                             <img
                                 className="rb-notif-icon icon-default"
@@ -579,6 +594,7 @@ export default function VolunteerDashboard({ setPage }) {
                                 unreadCount={unreadCount}
                                 onItemClick={handleNotificationClick}
                                 onMarkAllRead={handleMarkAllRead}
+                                onClose={closeNotificationPanel}
                             />
                         )}
                     </div>

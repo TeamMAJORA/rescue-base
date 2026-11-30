@@ -1,6 +1,8 @@
 // One notification dropdown for every role (Admin, Staff, Volunteer, Foster, Adopter)
+import { useEffect, useRef } from "react";
 import "../../styles/components/NotificationPanel.css";
 import { formatDate } from "../../utils/formatDate";
+import useCloseOnEscape from "../../hooks/useCloseOnEscape";
 
 // Icon per notification type (reuses the sidebar icons; shown in one brown shade)
 const ICON_BY_TYPE = {
@@ -15,6 +17,8 @@ const ICON_BY_TYPE = {
     donation_update: "/icons/sidebar/donation-brown.svg",
     pet_available: "/icons/heart-brown.svg",
     rescue_update: "/icons/sidebar/LostnFound-brown.svg",
+    lost_found_update: "/icons/sidebar/LostnFound-brown.svg",
+    feedback_reply: "/icons/sidebar/Feedback-brown.svg",
 };
 const DEFAULT_ICON = "/icons/sidebar/notification-brown.svg";
 
@@ -39,9 +43,27 @@ function timeAgo(value) {
 
 // items: [{ id, title, message, read, type, createdAt }]
 // unreadCount: how many can be marked read (summary reminders don't count)
-export default function NotificationPanel({ items, unreadCount, onItemClick, onMarkAllRead, className = "" }) {
+// onClose: closes the panel on Escape or a tap outside it. Taps on the bell itself are ignored
+// (the panel and its bell share one wrapper), so the bell can still toggle it.
+export default function NotificationPanel({ items, unreadCount, onItemClick, onMarkAllRead, onClose, className = "" }) {
+    const panelRef = useRef(null);
+
+    useCloseOnEscape(Boolean(onClose), () => onClose?.());
+
+    useEffect(() => {
+        if (!onClose) return undefined;
+
+        function closeOnOutsideTap(event) {
+            const bellAndPanel = panelRef.current?.parentElement;
+            if (bellAndPanel && !bellAndPanel.contains(event.target)) onClose();
+        }
+
+        document.addEventListener("pointerdown", closeOnOutsideTap);
+        return () => document.removeEventListener("pointerdown", closeOnOutsideTap);
+    }, [onClose]);
+
     return (
-        <div className={`np-panel ${className}`} role="dialog" aria-label="Notifications">
+        <div ref={panelRef} className={`np-panel ${className}`} role="dialog" aria-label="Notifications">
             <div className="np-head">
                 <span>Notifications</span>
 
