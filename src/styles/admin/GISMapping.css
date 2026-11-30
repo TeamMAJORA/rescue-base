@@ -713,8 +713,24 @@
     cursor: pointer;
 }
 
-.gm-hot-row.is-static {
-    cursor: default;
+.gm-hot-row:hover b,
+.gm-hot-row.is-picked b {
+    color: var(--orange-dark);
+}
+
+.gm-hot-row.is-picked {
+    box-shadow: inset 3px 0 0 var(--orange);
+    padding-left: 8px;
+}
+
+.gm-hot-row:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* Hotspot circles: no browser focus box on click (the label still shows on hover) */
+.gm-map path.leaflet-interactive:focus {
+    outline: none;
 }
 
 .gm-hot-row b {
