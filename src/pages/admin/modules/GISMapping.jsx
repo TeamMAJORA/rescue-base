@@ -357,6 +357,11 @@ export default function GISMapping({ onOpenLostFound }) {
     const [gmSpecies, setGmSpecies] = useState({ dog: true, cat: true });
     // Phones: the report filters open in a bottom sheet
     const [isGmFilterSheetOpen, setIsGmFilterSheetOpen] = useState(false);
+    // Hotspots tab filters (same layout as the Reports filters)
+    const [hotspotSearch, setHotspotSearch] = useState("");
+    const [hotspotType, setHotspotType] = useState("all");
+    const [hotspotMinReports, setHotspotMinReports] = useState(0);
+    const [isHotspotFilterSheetOpen, setIsHotspotFilterSheetOpen] = useState(false);
     const gmChangedFilterCount = (gmStatus !== "open") + (gmType !== "all") + !gmSpecies.dog + !gmSpecies.cat;
     const [gmShowRescued, setGmShowRescued] = useState(false);
     const [gmAnimals, setGmAnimals] = useState([]);
@@ -413,6 +418,21 @@ export default function GISMapping({ onOpenLostFound }) {
             }),
         [locations, gmStatus, gmType, gmSpecies]
     );
+
+    // Each shown hotspot keeps its index in the full list, so picking stays in sync with the map
+    const shownHotspots = useMemo(() => {
+        const searchText = hotspotSearch.trim().toLowerCase();
+
+        return hotspots
+            .map((hotspot, index) => ({ hotspot, index }))
+            .filter(({ hotspot }) => {
+                if (searchText && !String(hotspot.areaName || "").toLowerCase().includes(searchText)) return false;
+                if (hotspotType !== "all" && !hotspot[hotspotType]) return false;
+                if (hotspot.count < hotspotMinReports) return false;
+                return true;
+            });
+    }, [hotspots, hotspotSearch, hotspotType, hotspotMinReports]);
+    const hotspotChangedFilterCount = (hotspotSearch.trim() !== "") + (hotspotType !== "all") + (hotspotMinReports > 0);
 
     const gmStats = useMemo(() => {
         const open = locations.filter((item) => item.status === "open");
@@ -1560,7 +1580,7 @@ export default function GISMapping({ onOpenLostFound }) {
                             <GmMapClicker active={gmPinActive} onPick={gmMapPick} />
                             <GmFlyTo target={gmFocus} />
 
-                            {hotspots.map((hotspot, index) => (
+                            {shownHotspots.map(({ hotspot, index }) => (
                                 <Circle
                                     key={`gm-hot-${index}`}
                                     center={[Number(hotspot.latitude), Number(hotspot.longitude)]}
@@ -2000,14 +2020,75 @@ export default function GISMapping({ onOpenLostFound }) {
                                     )}
 
                                     {gmTab === "hotspots" && (
+                                        <>
+                                        <button
+                                            type="button"
+                                            className="gm-filter-toggle"
+                                            aria-expanded={isHotspotFilterSheetOpen}
+                                            onClick={() => setIsHotspotFilterSheetOpen(true)}
+                                        >
+                                            <span>Search and filters</span>
+                                            {hotspotChangedFilterCount > 0 && <b>{hotspotChangedFilterCount} on</b>}
+                                        </button>
+                                        {isHotspotFilterSheetOpen && (
+                                            <div className="gm-sheet-backdrop" onClick={() => setIsHotspotFilterSheetOpen(false)} aria-hidden="true" />
+                                        )}
+                                        <div className={`gm-filters gm-hotspot-filters${isHotspotFilterSheetOpen ? " is-sheet-open" : ""}`}>
+                                            <div className="gm-sheet-head">
+                                                <b>Search and filters</b>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setHotspotSearch("");
+                                                        setHotspotType("all");
+                                                        setHotspotMinReports(0);
+                                                    }}
+                                                >
+                                                    Reset
+                                                </button>
+                                            </div>
+                                            <label className="gm-select gm-select-search">
+                                                <span>Search</span>
+                                                <input
+                                                    type="search"
+                                                    value={hotspotSearch}
+                                                    placeholder="Area name"
+                                                    onChange={(e) => setHotspotSearch(e.target.value)}
+                                                />
+                                            </label>
+                                            <label className="gm-select">
+                                                <span>Type</span>
+                                                <select value={hotspotType} onChange={(e) => setHotspotType(e.target.value)}>
+                                                    <option value="all">All types</option>
+                                                    <option value="stray">Strays</option>
+                                                    <option value="lost">Lost pets</option>
+                                                    <option value="found">Found pets</option>
+                                                    <option value="rescue">Rescue</option>
+                                                    <option value="intake">Intake</option>
+                                                </select>
+                                            </label>
+                                            <label className="gm-select">
+                                                <span>Size</span>
+                                                <select value={hotspotMinReports} onChange={(e) => setHotspotMinReports(Number(e.target.value))}>
+                                                    <option value={0}>Any size</option>
+                                                    <option value={3}>3+ reports</option>
+                                                    <option value={5}>5+ reports</option>
+                                                </select>
+                                            </label>
+                                            <button type="button" className="gm-sheet-done" onClick={() => setIsHotspotFilterSheetOpen(false)}>
+                                                Show {shownHotspots.length} {shownHotspots.length === 1 ? "hotspot" : "hotspots"}
+                                            </button>
+                                        </div>
                                         <div className="gm-list">
                                             {hotspotError && <div className="admin-gis-error">{hotspotError}</div>}
                                             {hotspotLoading ? (
                                                 <LoadingState label="Loading hotspots…" />
                                             ) : hotspots.length === 0 ? (
                                                 <p className="gm-empty">No hotspots yet. Hotspots need 2 or more open reports within 500 m.</p>
+                                            ) : shownHotspots.length === 0 ? (
+                                                <p className="gm-empty">No hotspots match your search.</p>
                                             ) : (
-                                                hotspots.map((hotspot, index) => (
+                                                shownHotspots.map(({ hotspot, index }) => (
                                                     <button
                                                         type="button"
                                                         className={`gm-hot-row${pickedHotspotIndex === index ? " is-picked" : ""}`}
@@ -2029,6 +2110,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                 ))
                                             )}
                                         </div>
+                                        </>
                                     )}
 
                                     {gmTab === "shelters" && (

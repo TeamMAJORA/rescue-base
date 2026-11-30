@@ -575,6 +575,17 @@
     font-weight: 600;
 }
 
+/* Hotspots: search on its own row, Type and Size share the row below */
+.gm-hotspot-filters {
+    flex-wrap: wrap;
+    row-gap: 16px;
+}
+
+.gm-select-search {
+    flex: 1 1 100%;
+}
+
+.gm-select input,
 .gm-select select {
     width: 100%;
     min-height: 36px;

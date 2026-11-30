@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { askConfirm } from "../../../utils/dialogs";
 import LoadingState from "../../../components/system/LoadingState";
 import NumberInput from "../../../components/system/NumberInput";
+import useCloseOnEscape from "../../../hooks/useCloseOnEscape";
+
+// Same small icon buttons as the Animals cards
+const PencilIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="m13.5 6.5 4 4" /></svg>;
+const CheckIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const ReopenIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 4v4h4" /></svg>;
 
 const API = import.meta.env.VITE_BACKEND_URL;
 
@@ -66,6 +72,7 @@ export default function NeededSupplies() {
     const [supplies, setSupplies] = useState([]);
     const [form, setForm] = useState(emptyForm);
     const [editingId, setEditingId] = useState(null);
+    const [isFormOpen, setIsFormOpen] = useState(false);
 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -158,8 +165,7 @@ export default function NeededSupplies() {
             }
 
             showMessage(editingId ? "Supply updated." : "Supply added.");
-            setForm({ ...emptyForm });
-            setEditingId(null);
+            closeForm();
             await fetchSupplies();
         } catch (error) {
             console.error(error);
@@ -181,13 +187,20 @@ export default function NeededSupplies() {
             status: supply.status || "active",
         });
         setMessage("");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setIsFormOpen(true);
     }
 
-    function handleCancelEdit() {
+    function openAddForm() {
         setEditingId(null);
         setForm({ ...emptyForm });
         setMessage("");
+        setIsFormOpen(true);
+    }
+
+    function closeForm() {
+        setIsFormOpen(false);
+        setEditingId(null);
+        setForm({ ...emptyForm });
     }
 
     async function handleDelete(supply) {
@@ -212,7 +225,7 @@ export default function NeededSupplies() {
                 return;
             }
 
-            if (editingId === supply._id) handleCancelEdit();
+            if (editingId === supply._id) closeForm();
             showMessage("Supply deleted.");
             await fetchSupplies();
         } catch (error) {
@@ -272,6 +285,8 @@ export default function NeededSupplies() {
         return () => { alive = false; };
     }, []);
 
+    useCloseOnEscape(isFormOpen, closeForm);
+
     const counts = useMemo(() => {
         const result = { all: supplies.length, active: 0, fulfilled: 0, inactive: 0, urgent: 0 };
         supplies.forEach((supply) => {
@@ -313,122 +328,149 @@ export default function NeededSupplies() {
                 </div>
             </div>
 
-            {message && (
+            {message && !isFormOpen && (
                 <p className={`rs2-msg ${isError ? "is-error" : ""}`} role={isError ? "alert" : "status"}>
                     {message}
                 </p>
             )}
 
-            <div className="rs2-grid">
-                {/* Add / edit */}
-                <form className="rs2-card rs2-form" onSubmit={handleSubmit}>
-                    <h3>{editingId ? "Edit supply" : "Add supply"}</h3>
-                    <p className="rs2-sub">
-                        {editingId ? "Update counts as donations come in. Set status to Inactive to hide it." : "Active supplies show on the donation page."}
-                    </p>
+            {isFormOpen && (
+                <div className="ao-confirm-backdrop" onClick={(event) => event.target === event.currentTarget && closeForm()}>
+                    <form className="rs2-card rs2-form ns2-dialog" onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-label={editingId ? "Edit supply" : "Add supply"}>
+                        <div className="ns2-dialog-head">
+                            <h3>{editingId ? "Edit supply" : "Add supply"}</h3>
+                            <button type="button" className="ns2-dialog-close" onClick={closeForm} aria-label="Close">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
+                        </div>
+                        <p className="rs2-sub">
+                            {editingId ? "Update counts as donations come in. Set status to Inactive to hide it." : "Active supplies show on the donation page."}
+                        </p>
 
-                    <label className="rs2-field">
-                        <span>
-                            Item name <span className="required-mark">*</span>
-                        </span>
-                        <input
-                            value={form.name}
-                            onChange={(event) => updateField("name", event.target.value)}
-                            placeholder="e.g. Dog food (adult)"
-                            maxLength={100}
-                            required
-                        />
-                    </label>
-
-                    <div className="rs2-two">
-                        <label className="rs2-field">
-                            <span>Category</span>
-                            <select value={form.category} onChange={(event) => updateField("category", event.target.value)}>
-                                {categories.map((category) => (
-                                    <option key={category} value={category}>
-                                        {category}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-
-                        <label className="rs2-field">
-                            <span>Priority</span>
-                            <select value={form.priority} onChange={(event) => updateField("priority", event.target.value)}>
-                                {priorities.map((priority) => (
-                                    <option key={priority} value={priority}>
-                                        {priority}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
-
-                    <div className="rs2-two">
                         <label className="rs2-field">
                             <span>
-                                Needed <span className="required-mark">*</span>
+                                Item name <span className="required-mark">*</span>
                             </span>
-                            <NumberInput
-                                min="1"
-                                max="10000"
-                                value={form.quantityNeeded}
-                                onChange={(event) => updateField("quantityNeeded", event.target.value)}
-                                placeholder="e.g. 20"
+                            <input
+                                value={form.name}
+                                onChange={(event) => updateField("name", event.target.value)}
+                                placeholder="e.g. Dog food (adult)"
+                                maxLength={100}
                                 required
                             />
                         </label>
 
+                        <div className="rs2-two">
+                            <label className="rs2-field">
+                                <span>Category</span>
+                                <select value={form.category} onChange={(event) => updateField("category", event.target.value)}>
+                                    {categories.map((category) => (
+                                        <option key={category} value={category}>
+                                            {category}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <label className="rs2-field">
+                                <span>Priority</span>
+                                <select value={form.priority} onChange={(event) => updateField("priority", event.target.value)}>
+                                    {priorities.map((priority) => (
+                                        <option key={priority} value={priority}>
+                                            {priority}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+
+                        <div className="rs2-two">
+                            <label className="rs2-field">
+                                <span>
+                                    Needed <span className="required-mark">*</span>
+                                </span>
+                                <NumberInput
+                                    min="1"
+                                    max="10000"
+                                    value={form.quantityNeeded}
+                                    onChange={(event) => updateField("quantityNeeded", event.target.value)}
+                                    placeholder="e.g. 20"
+                                    required
+                                />
+                            </label>
+
+                            <label className="rs2-field">
+                                <span>Received</span>
+                                <NumberInput
+                                    min="0"
+                                    max="10000"
+                                    value={form.quantityReceived}
+                                    onChange={(event) => updateField("quantityReceived", event.target.value)}
+                                />
+                            </label>
+                        </div>
+
+                        {editingId && (
+                            <label className="rs2-field">
+                                <span>Status</span>
+                                <select value={form.status} onChange={(event) => updateField("status", event.target.value)}>
+                                    {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        )}
+
                         <label className="rs2-field">
-                            <span>Received</span>
-                            <NumberInput
-                                min="0"
-                                max="10000"
-                                value={form.quantityReceived}
-                                onChange={(event) => updateField("quantityReceived", event.target.value)}
+                            <span>Description</span>
+                            <textarea
+                                rows={3}
+                                value={form.description}
+                                onChange={(event) => updateField("description", event.target.value)}
+                                placeholder="Brand, size or any details donors should know"
+                                maxLength={500}
                             />
                         </label>
-                    </div>
 
-                    {editingId && (
-                        <label className="rs2-field">
-                            <span>Status</span>
-                            <select value={form.status} onChange={(event) => updateField("status", event.target.value)}>
-                                {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                        {label}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    )}
+                        {message && isError && (
+                            <p className="rs2-msg is-error" role="alert">{message}</p>
+                        )}
 
-                    <label className="rs2-field">
-                        <span>Description</span>
-                        <textarea
-                            rows={3}
-                            value={form.description}
-                            onChange={(event) => updateField("description", event.target.value)}
-                            placeholder="Brand, size or any details donors should know"
-                            maxLength={500}
-                        />
-                    </label>
+                        <div className="ns2-dialog-foot">
+                            {editingId && isAdminUser ? (
+                                <button
+                                    type="button"
+                                    className="ns2-delete-link"
+                                    onClick={() => handleDelete(supplies.find((supply) => supply._id === editingId))}
+                                >
+                                    Delete supply
+                                </button>
+                            ) : (
+                                <span />
+                            )}
+                            <div className="ns2-dialog-actions">
+                                <button type="button" className="rs2-mini" onClick={closeForm}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="rs2-submit" disabled={submitting}>
+                                    {submitting ? "Saving…" : editingId ? "Save changes" : "Add supply"}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            )}
 
-                    <button type="submit" className="rs2-submit" disabled={submitting}>
-                        {submitting ? "Saving…" : editingId ? "Save changes" : "Add supply"}
-                    </button>
-
-                    {editingId && (
-                        <button type="button" className="rs2-link rs2-cancel-edit" onClick={handleCancelEdit}>
-                            Cancel edit
-                        </button>
-                    )}
-                </form>
 
                 {/* List */}
                 <section className="rs2-card">
                     <div className="rs2-head">
                         <h3>Supplies</h3>
+                        <button type="button" className="rs2-submit ns2-add-btn" onClick={openAddForm}>
+                            + Add supply
+                        </button>
                         <div className="rs2-chips">
                             {[
                                 ["all", "All"],
@@ -486,18 +528,17 @@ export default function NeededSupplies() {
                         <LoadingState label="Loading supplies…" />
                     ) : shown.length === 0 ? (
                         <p className="rs2-empty">
-                            {supplies.length === 0 ? "No supplies yet. Add the first one on the left." : "No supplies match your filters."}
+                            {supplies.length === 0 ? "No supplies yet. Add the first one with + Add supply." : "No supplies match your filters."}
                         </p>
                     ) : (
                         <div className="rs2-table-wrap">
-                            <table className="rs2-table">
+                            <table className="rs2-table ns2-table">
                                 <thead>
                                     <tr>
                                         <th>Item</th>
                                         <th>Progress</th>
-                                        <th>Remaining</th>
                                         <th>Priority</th>
-                                        <th>Status</th>
+                                        {statusFilter === "all" && <th>Status</th>}
                                         <th className="rs2-right">Actions</th>
                                     </tr>
                                 </thead>
@@ -508,55 +549,55 @@ export default function NeededSupplies() {
 
                                         return (
                                             <tr key={supply._id} className={editingId === supply._id ? "is-editing" : ""}>
-                                                <td>
+                                                <td className="ns2-item">
                                                     <b>{supply.name}</b>
                                                     <small>
                                                         {supply.category}
                                                         {supply.description ? ` · ${supply.description}` : ""}
                                                     </small>
                                                 </td>
-                                                <td>
+                                                <td className="ns2-prog">
                                                     <div className="ns2-progress" title={`${percent}% received`}>
                                                         <span style={{ width: `${percent}%` }} className={percent >= 100 ? "is-done" : ""} />
                                                     </div>
                                                     <small>
-                                                        {supply.quantityReceived || 0} of {supply.quantityNeeded} received
+                                                        {supply.quantityReceived || 0} of {supply.quantityNeeded} · {getRemaining(supply)} left
                                                     </small>
                                                 </td>
-                                                <td className="ns2-remaining">{getRemaining(supply)}</td>
-                                                <td>
-                                                    <span className={`rs2-priority is-${String(supply.priority || "Medium").toLowerCase()}`}>
-                                                        {supply.priority || "Medium"}
-                                                    </span>
+                                                <td className="ns2-pri">
+                                                    {["High", "Urgent"].includes(supply.priority) && (
+                                                        <span className={`rs2-priority is-${supply.priority.toLowerCase()}`}>{supply.priority}</span>
+                                                    )}
                                                 </td>
-                                                <td>
-                                                    <span className={`rs2-status ${STATUS_CLASS[status] || ""}`}>{STATUS_LABELS[status] || status}</span>
-                                                </td>
-                                                <td>
+                                                {statusFilter === "all" && (
+                                                    <td className="ns2-status">
+                                                        <span className={`rs2-status ${STATUS_CLASS[status] || ""}`}>{STATUS_LABELS[status] || status}</span>
+                                                    </td>
+                                                )}
+                                                <td className="ns2-act">
                                                     <div className="ns2-actions">
-                                                        <button type="button" className="rs2-mini" onClick={() => handleEdit(supply)}>
-                                                            Edit
+                                                        <button type="button" className="ns2-icon-btn" title="Edit" aria-label={`Edit ${supply.name}`} onClick={() => handleEdit(supply)}>
+                                                            <PencilIcon />
                                                         </button>
                                                         {status === "active" ? (
-                                                            <button type="button" className="rs2-mini is-go" onClick={() => handleStatusChange(supply._id, "fulfilled")}>
-                                                                Close
-                                                            </button>
-                                                        ) : (
-                                                            <button type="button" className="rs2-mini" onClick={() => handleStatusChange(supply._id, "active")}>
-                                                                Reopen
-                                                            </button>
-                                                        )}
-                                                        {isAdminUser && (
                                                             <button
                                                                 type="button"
-                                                                className="rs2-icon"
-                                                                title="Delete"
-                                                                aria-label={`Delete ${supply.name}`}
-                                                                onClick={() => handleDelete(supply)}
+                                                                className="ns2-icon-btn is-close"
+                                                                title="Close (got enough)"
+                                                                aria-label={`Close ${supply.name}`}
+                                                                onClick={() => handleStatusChange(supply._id, "fulfilled")}
                                                             >
-                                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                                                                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
-                                                                </svg>
+                                                                <CheckIcon />
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                className="ns2-icon-btn"
+                                                                title="Reopen"
+                                                                aria-label={`Reopen ${supply.name}`}
+                                                                onClick={() => handleStatusChange(supply._id, "active")}
+                                                            >
+                                                                <ReopenIcon />
                                                             </button>
                                                         )}
                                                     </div>
@@ -575,7 +616,6 @@ export default function NeededSupplies() {
                         </p>
                     )}
                 </section>
-            </div>
         </section>
     );
 }

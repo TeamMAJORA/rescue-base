@@ -220,17 +220,6 @@ export default function LocationPicker({
                         />
                     )}
                 </MapContainer>
-
-                <button
-                    type="button"
-                    className={`location-picker-locate${isLocating ? " is-busy" : ""}`}
-                    onClick={pinMyLocation}
-                    disabled={isLocating}
-                    title="Pin my current location"
-                    aria-label="Pin my current location"
-                >
-                    <img src="/gis/icon-find-nearest.svg" alt="" />
-                </button>
             </div>
 
             <small className="location-picker-status">

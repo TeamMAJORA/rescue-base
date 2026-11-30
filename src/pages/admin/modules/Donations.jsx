@@ -1669,8 +1669,7 @@ export default function Donations() {
                                 <p className="dl-pm-sub">
                                     <button type="button" className="dl-link" onClick={backToMethodList}>
                                         <UiIcon name="arrow-left" /> Back to list
-                                    </button>{" "}
-                                    · Changes show on the donor's Donation page right away.
+                                    </button>
                                 </p>
 
                                 <div className="dl-grid">
