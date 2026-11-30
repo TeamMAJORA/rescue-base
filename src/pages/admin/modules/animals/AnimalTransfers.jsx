@@ -3,6 +3,7 @@ import { isAdmin } from "../../../../utils/auth";
 import { askConfirm, notify, notifyError } from "../../../../utils/dialogs";
 import { formatDate } from "../../../../utils/formatDate";
 import UiIcon from "../../../../components/system/Icon";
+import FilterSheet from "../../../../components/system/FilterSheet";
 
 const ICONS = {
     search: (
@@ -157,21 +158,29 @@ function SearchToolbar({
                     </label>
                 </div>
 
-                {filters.map((filter) => (
-                    <select
-                        key={filter.label}
-                        className="ao-dropdown"
-                        value={filter.value}
-                        aria-label={filter.label}
-                        onChange={(e) => filter.onChange(e.target.value)}
+                {filters.length > 0 && (
+                    <FilterSheet
+                        activeCount={filters.filter((filter) => filter.value !== filter.options[0].value).length}
+                        onReset={() => filters.forEach((filter) => filter.onChange(filter.options[0].value))}
+                        resultLabel={`Show ${shown} ${noun}`}
                     >
-                        {filter.options.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
+                        {filters.map((filter) => (
+                            <select
+                                key={filter.label}
+                                className="ao-dropdown"
+                                value={filter.value}
+                                aria-label={filter.label}
+                                onChange={(e) => filter.onChange(e.target.value)}
+                            >
+                                {filter.options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
                         ))}
-                    </select>
-                ))}
+                    </FilterSheet>
+                )}
             </div>
 
             <p className="ao-results">

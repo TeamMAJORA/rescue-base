@@ -10,6 +10,7 @@ import LoadingState from "../../../../components/system/LoadingState";
 import UiIcon from "../../../../components/system/Icon";
 import RowActionsMenu from "../../../../components/system/RowActionsMenu";
 import LocationPicker from "../../../../components/system/LocationPicker";
+import FilterSheet from "../../../../components/system/FilterSheet";
 
 // Same colours as Lost & Found reports, so intakes and reports can be matched
 const INTAKE_COLOUR_OPTIONS = ["Black", "White", "Brown", "Tan", "Gray", "Cream", "Golden", "Orange", "Red", "Mixed", "Other"];
@@ -194,21 +195,29 @@ function SearchToolbar({
                     </label>
                 </div>
 
-                {filters.map((filter) => (
-                    <select
-                        key={filter.label}
-                        className="ao-dropdown"
-                        value={filter.value}
-                        aria-label={filter.label}
-                        onChange={(e) => filter.onChange(e.target.value)}
+                {filters.length > 0 && (
+                    <FilterSheet
+                        activeCount={filters.filter((filter) => filter.value !== filter.options[0].value).length}
+                        onReset={() => filters.forEach((filter) => filter.onChange(filter.options[0].value))}
+                        resultLabel={`Show ${shown} ${noun}`}
                     >
-                        {filter.options.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
+                        {filters.map((filter) => (
+                            <select
+                                key={filter.label}
+                                className="ao-dropdown"
+                                value={filter.value}
+                                aria-label={filter.label}
+                                onChange={(e) => filter.onChange(e.target.value)}
+                            >
+                                {filter.options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
                         ))}
-                    </select>
-                ))}
+                    </FilterSheet>
+                )}
             </div>
 
             <p className="ao-results">

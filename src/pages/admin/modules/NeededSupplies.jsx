@@ -3,6 +3,7 @@ import { askConfirm } from "../../../utils/dialogs";
 import LoadingState from "../../../components/system/LoadingState";
 import NumberInput from "../../../components/system/NumberInput";
 import useCloseOnEscape from "../../../hooks/useCloseOnEscape";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 // Same small icon buttons as the Animals cards
 const PencilIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="m13.5 6.5 4 4" /></svg>;
@@ -505,23 +506,25 @@ export default function NeededSupplies() {
                             />
                         </label>
 
-                        <select className="rs2-select" value={categoryFilter} aria-label="Category" onChange={(event) => setCategoryFilter(event.target.value)}>
-                            <option value="">All categories</option>
-                            {categories.map((category) => (
-                                <option key={category} value={category}>
-                                    {category}
-                                </option>
-                            ))}
-                        </select>
+                        <FilterSheet activeCount={(categoryFilter !== "") + (priorityFilter !== "")} onReset={() => { setCategoryFilter(""); setPriorityFilter(""); }} resultLabel={`Show ${shown.length} ${shown.length === 1 ? "supply" : "supplies"}`}>
+                            <select className="rs2-select" value={categoryFilter} aria-label="Category" onChange={(event) => setCategoryFilter(event.target.value)}>
+                                <option value="">All categories</option>
+                                {categories.map((category) => (
+                                    <option key={category} value={category}>
+                                        {category}
+                                    </option>
+                                ))}
+                            </select>
 
-                        <select className="rs2-select" value={priorityFilter} aria-label="Priority" onChange={(event) => setPriorityFilter(event.target.value)}>
-                            <option value="">All priorities</option>
-                            {priorities.map((priority) => (
-                                <option key={priority} value={priority}>
-                                    {priority}
-                                </option>
-                            ))}
-                        </select>
+                            <select className="rs2-select" value={priorityFilter} aria-label="Priority" onChange={(event) => setPriorityFilter(event.target.value)}>
+                                <option value="">All priorities</option>
+                                {priorities.map((priority) => (
+                                    <option key={priority} value={priority}>
+                                        {priority}
+                                    </option>
+                                ))}
+                            </select>
+                        </FilterSheet>
                     </div>
 
                     {loading ? (

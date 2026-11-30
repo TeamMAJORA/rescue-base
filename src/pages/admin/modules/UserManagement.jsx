@@ -7,6 +7,7 @@ import {
 import { askConfirm } from "../../../utils/dialogs";
 import LoadingState from "../../../components/system/LoadingState";
 import { notifyError, notifySuccess } from "../../../utils/dialogs";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 const API = import.meta.env.VITE_BACKEND_URL;
 
@@ -624,26 +625,28 @@ export default function UserManagement() {
                         onChange={(e) => setSearch(e.target.value)}
                     />
 
-                    <div className="um-role-tabs" role="tablist" aria-label="Filter by role">
-                        {[{ value: "all", label: "All", count: totalUsers }, ...roles.map((role) => ({ ...role, count: roleCounts[role.value] || 0 }))].map((tab) => (
-                            <button
-                                key={tab.value}
-                                type="button"
-                                role="tab"
-                                aria-selected={roleFilter === tab.value}
-                                className={roleFilter === tab.value ? "is-on" : ""}
-                                onClick={() => setRoleFilter(tab.value)}
-                            >
-                                {tab.label} <span>{tab.count}</span>
-                            </button>
-                        ))}
-                    </div>
+                    <FilterSheet activeCount={(roleFilter !== "all") + (statusFilter !== "all")} onReset={() => { setRoleFilter("all"); setStatusFilter("all"); }} resultLabel={`Show ${visibleUsers.length} ${visibleUsers.length === 1 ? "user" : "users"}`}>
+                        <div className="um-role-tabs" role="tablist" aria-label="Filter by role">
+                            {[{ value: "all", label: "All", count: totalUsers }, ...roles.map((role) => ({ ...role, count: roleCounts[role.value] || 0 }))].map((tab) => (
+                                <button
+                                    key={tab.value}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={roleFilter === tab.value}
+                                    className={roleFilter === tab.value ? "is-on" : ""}
+                                    onClick={() => setRoleFilter(tab.value)}
+                                >
+                                    {tab.label} <span>{tab.count}</span>
+                                </button>
+                            ))}
+                        </div>
 
-                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Status">
-                        <option value="all">All statuses</option>
-                        <option value="active">Active</option>
-                        <option value="disabled">Deactivated</option>
-                    </select>
+                        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Status">
+                            <option value="all">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="disabled">Deactivated</option>
+                        </select>
+                    </FilterSheet>
                 </div>
 
                 {loading ? (

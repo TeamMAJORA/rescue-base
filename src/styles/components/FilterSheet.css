@@ -1,0 +1,124 @@
+/* Shared filter sheet (components/system/FilterSheet.jsx) */
+/* Desktop: the wrapper takes no space, so the filters sit in the toolbar exactly as before */
+.fsheet {
+    display: contents;
+}
+
+.fsheet-toggle,
+.fsheet-head,
+.fsheet-done {
+    display: none;
+}
+
+/* Phones: a Filters button; the filters open in a bottom sheet (same look as the GIS map) */
+@media (max-width: 640px) {
+    .fsheet-toggle {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        color: var(--brown);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .fsheet-toggle b {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--brown);
+        color: var(--paper);
+        font-size: 12px;
+    }
+
+    .fsheet:not(.is-open) {
+        display: none;
+    }
+
+    .fsheet-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 2400;
+        background: rgba(47, 47, 48, 0.45);
+    }
+
+    .fsheet.is-open {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2500;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px 8px;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 16px 16px 20px;
+        border-radius: 20px 20px 0 0;
+        background: var(--paper);
+        box-shadow: var(--shadow-modal);
+        color: var(--brown);
+    }
+
+    /* Each filter takes a fair share of the row, at least 140px */
+    .fsheet.is-open > *:not(.fsheet-head):not(.fsheet-done) {
+        flex: 1 1 140px;
+        min-width: 0;
+        max-width: none;
+        margin: 0;
+    }
+
+    /* Tab and chip rows take the full width and wrap */
+    .fsheet.is-open > [role="tablist"]:not(.fsheet-head):not(.fsheet-done),
+    .fsheet.is-open > [role="group"]:not(.fsheet-head):not(.fsheet-done) {
+        flex-basis: 100%;
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+
+    .fsheet.is-open select {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .fsheet.is-open .fsheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 20px;
+    }
+
+    .fsheet-head button {
+        border: 0;
+        background: none;
+        color: var(--brown-soft);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .fsheet.is-open .fsheet-done {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--brown);
+        color: var(--paper);
+        font: inherit;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+}

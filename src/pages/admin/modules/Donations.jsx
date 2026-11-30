@@ -10,6 +10,7 @@ import NumberInput from "../../../components/system/NumberInput";
 import LocationPicker from "../../../components/system/LocationPicker";
 import TimeField from "../../../components/system/TimeField";
 import useCloseOnEscape from "../../../hooks/useCloseOnEscape";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 const API = import.meta.env.VITE_BACKEND_URL;
 
@@ -1070,24 +1071,26 @@ export default function Donations() {
                     onChange={(e) => setSearch(e.target.value)}
                 />
 
-                <label className="dl-select">
-                    <span>Type</span>
-                    <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                        <option value="all">All types</option>
-                        {typeOptions.map((type) => (
-                            <option key={type} value={type}>{type}</option>
-                        ))}
-                    </select>
-                </label>
+                <FilterSheet activeCount={(typeFilter !== "all") + (sortBy !== "newest")} onReset={() => { setTypeFilter("all"); setSortBy("newest"); }} resultLabel={`Show ${visibleDonations.length} ${visibleDonations.length === 1 ? "donation" : "donations"}`}>
+                    <label className="dl-select">
+                        <span>Type</span>
+                        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                            <option value="all">All types</option>
+                            {typeOptions.map((type) => (
+                                <option key={type} value={type}>{type}</option>
+                            ))}
+                        </select>
+                    </label>
 
-                <label className="dl-select">
-                    <span>Sort</span>
-                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                        <option value="newest">Newest</option>
-                        <option value="oldest">Oldest</option>
-                        <option value="donor">Donor A–Z</option>
-                    </select>
-                </label>
+                    <label className="dl-select">
+                        <span>Sort</span>
+                        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                            <option value="donor">Donor A–Z</option>
+                        </select>
+                    </label>
+                </FilterSheet>
             </div>
 
             <div className="dl-chips">

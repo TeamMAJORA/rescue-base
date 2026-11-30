@@ -5,6 +5,7 @@ import PetTypeIcon from "../../../../components/system/PetTypeIcon";
 import { askConfirm, notify, notifyError } from "../../../../utils/dialogs";
 import { formatDate, toDayValue } from "../../../../utils/formatDate";
 import UiIcon from "../../../../components/system/Icon";
+import FilterSheet from "../../../../components/system/FilterSheet";
 
 
 const API_VACCINATIONS = `${import.meta.env.VITE_BACKEND_URL}/api/vaccinations`;
@@ -283,21 +284,29 @@ function SearchToolbar({
                     </label>
                 </div>
 
-                {filters.map((filter) => (
-                    <select
-                        key={filter.label}
-                        className="ao-dropdown"
-                        value={filter.value}
-                        aria-label={filter.label}
-                        onChange={(e) => filter.onChange(e.target.value)}
+                {filters.length > 0 && (
+                    <FilterSheet
+                        activeCount={filters.filter((filter) => filter.value !== filter.options[0].value).length}
+                        onReset={() => filters.forEach((filter) => filter.onChange(filter.options[0].value))}
+                        resultLabel={`Show ${shown} ${noun}`}
                     >
-                        {filter.options.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
+                        {filters.map((filter) => (
+                            <select
+                                key={filter.label}
+                                className="ao-dropdown"
+                                value={filter.value}
+                                aria-label={filter.label}
+                                onChange={(e) => filter.onChange(e.target.value)}
+                            >
+                                {filter.options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
                         ))}
-                    </select>
-                ))}
+                    </FilterSheet>
+                )}
             </div>
 
             <p className="ao-results">

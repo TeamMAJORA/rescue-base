@@ -4,6 +4,7 @@ import { askConfirm } from "../../../utils/dialogs";
 import { formatDateTime, toDayValue } from "../../../utils/formatDate";
 import LoadingState from "../../../components/system/LoadingState";
 import useCloseOnEscape from "../../../hooks/useCloseOnEscape";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 const API = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
 
@@ -645,30 +646,32 @@ export default function Reports() {
                             />
                         </label>
 
-                        <select
-                            className="rp2-select"
-                            value={typeFilter}
-                            aria-label="Filter by type"
-                            onChange={(event) => setTypeFilter(event.target.value)}
-                        >
-                            <option value="all">All types</option>
-                            {REPORT_TYPES.map((item) => (
-                                <option key={item.value} value={item.value}>
-                                    {item.short}
-                                </option>
-                            ))}
-                        </select>
+                        <FilterSheet activeCount={(typeFilter !== "all") + (speciesFilter !== "all")} onReset={() => { setTypeFilter("all"); setSpeciesFilter("all"); }} resultLabel={`Show ${shownReports.length} ${shownReports.length === 1 ? "report" : "reports"}`}>
+                            <select
+                                className="rp2-select"
+                                value={typeFilter}
+                                aria-label="Filter by type"
+                                onChange={(event) => setTypeFilter(event.target.value)}
+                            >
+                                <option value="all">All types</option>
+                                {REPORT_TYPES.map((item) => (
+                                    <option key={item.value} value={item.value}>
+                                        {item.short}
+                                    </option>
+                                ))}
+                            </select>
 
-                        <select
-                            className="rp2-select"
-                            value={speciesFilter}
-                            aria-label="Filter by animals"
-                            onChange={(event) => setSpeciesFilter(event.target.value)}
-                        >
-                            <option value="all">All animals</option>
-                            <option value="dog">Dogs</option>
-                            <option value="cat">Cats</option>
-                        </select>
+                            <select
+                                className="rp2-select"
+                                value={speciesFilter}
+                                aria-label="Filter by animals"
+                                onChange={(event) => setSpeciesFilter(event.target.value)}
+                            >
+                                <option value="all">All animals</option>
+                                <option value="dog">Dogs</option>
+                                <option value="cat">Cats</option>
+                            </select>
+                        </FilterSheet>
                     </div>
 
                     {loading ? (

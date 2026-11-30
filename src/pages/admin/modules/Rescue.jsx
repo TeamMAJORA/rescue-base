@@ -8,6 +8,7 @@ import { DateField, startOfToday } from "../../../components/system/MonthCalenda
 import useCloseOnEscape from "../../../hooks/useCloseOnEscape";
 import { askConfirm, askPrompt, notify, notifyError } from "../../../utils/dialogs";
 import { formatDate, formatDateTime, formatTime, toDayValue } from "../../../utils/formatDate";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 const API = import.meta.env.VITE_BACKEND_URL;
 
@@ -594,24 +595,26 @@ export default function RescueAssignments() {
                             />
                         </label>
 
-                        <select className="rs2-select" value={volunteerFilter} aria-label="Assigned to" onChange={(event) => setVolunteerFilter(event.target.value)}>
-                            <option value="">Everyone</option>
-                            {volunteers.map((person) => (
-                                <option key={person._id} value={person._id}>
-                                    {personLabel(person)}
-                                    {person.role === "staff" ? " (Staff)" : ""}
-                                </option>
-                            ))}
-                        </select>
+                        <FilterSheet activeCount={(volunteerFilter !== "") + (priorityFilter !== "")} onReset={() => { setVolunteerFilter(""); setPriorityFilter(""); }} resultLabel={`Show ${shown.length} ${shown.length === 1 ? "assignment" : "assignments"}`}>
+                            <select className="rs2-select" value={volunteerFilter} aria-label="Assigned to" onChange={(event) => setVolunteerFilter(event.target.value)}>
+                                <option value="">Everyone</option>
+                                {volunteers.map((person) => (
+                                    <option key={person._id} value={person._id}>
+                                        {personLabel(person)}
+                                        {person.role === "staff" ? " (Staff)" : ""}
+                                    </option>
+                                ))}
+                            </select>
 
-                        <select className="rs2-select" value={priorityFilter} aria-label="Priority" onChange={(event) => setPriorityFilter(event.target.value)}>
-                            <option value="">All priorities</option>
-                            {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
+                            <select className="rs2-select" value={priorityFilter} aria-label="Priority" onChange={(event) => setPriorityFilter(event.target.value)}>
+                                <option value="">All priorities</option>
+                                {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ))}
+                            </select>
+                        </FilterSheet>
                     </div>
 
                     {loading ? (

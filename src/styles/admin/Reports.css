@@ -1840,3 +1840,10 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Activity log filter sheet (phones): the date range takes a full row */
+@media (max-width: 640px) {
+    .fsheet.is-open > .al2-dates {
+        flex-basis: 100%;
+    }
+}
