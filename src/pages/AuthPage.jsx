@@ -9,7 +9,7 @@ import PasswordInput from "../components/system/PasswordInput";
 import Header from "../components/landing/Header";
 import { openLandingSection } from "../components/landing/goToSection";
 import { EMAIL_FORMAT, suggestEmailFix } from "../utils/emailTypos";
-import { notifyError, notifySuccess } from "../utils/dialogs"; 
+import { notifyError, notifySuccess } from "../utils/dialogs";
 
 const API = import.meta.env.VITE_BACKEND_URL;
 
@@ -25,7 +25,7 @@ const MIN_PASSWORD_LENGTH = 6;
 
 // MARO rescue photos (public/images)
 const MARO_PHOTO_FILES = [
-    "1.png", "2.png", "3.png", "4.png","5.png", "6.png", "7.png", "8.png", 
+    "1.png", "2.png", "3.png", "4.png", "5.png", "6.png", "7.png", "8.png",
     "9.png", "10.png", "11.png", "12.png", "13.png", "14.png", "15.png", "16.png"
 ];
 const authSlides = MARO_PHOTO_FILES.map((fileName) => `/images/${fileName}`);
@@ -63,6 +63,7 @@ function disabledAccountError(message = "") {
     if (/operation not allowed/i.test(message)) return "That sign-in method is not enabled. Contact support for help.";
     return "";
 }
+
 function friendlyCodeError(message = "") {
     if (/too many|locked|try again in/i.test(message)) return message; // "Too many wrong codes. Try again in 15 minutes."
     const triesLeft = message.match(/\d+ tr(?:y|ies) left/i)?.[0];
@@ -76,11 +77,20 @@ function friendlyCodeError(message = "") {
 async function postJson(path, body) {
     const response = await fetch(API + path, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true",
+        },
         body: JSON.stringify(body),
     });
+
     const data = await response.json().catch(() => ({}));
-    return { ok: response.ok && data.success !== false, data };
+
+    return {
+        ok: response.ok && data.success !== false,
+        data,
+    };
 }
 
 // One labelled field with its inline message (error, or a hint that turns green when met)
@@ -239,6 +249,7 @@ export default function AuthPage({ mode = "login", setPage }) {
         const token = await firebaseUser.getIdToken(true);
         const response = await fetch(endpoint, {
             method: "POST",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json",
                 Authorization: "Bearer " + token,
@@ -435,7 +446,7 @@ export default function AuthPage({ mode = "login", setPage }) {
 
         } catch (error) {
             setFormError(error.message || "We couldn't update your password." + disabledAccountError(error.message || ""));
-            notifyError(friendlyAuthError(error.message || "We couldn't update your password." + disabledAccountError(error.message || "")));   
+            notifyError(friendlyAuthError(error.message || "We couldn't update your password." + disabledAccountError(error.message || "")));
         } finally {
             setLoading(false);
         }
