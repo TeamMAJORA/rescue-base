@@ -41,7 +41,13 @@ function timeAgo(value) {
     return formatDate(date, { withYear: false });
 }
 
-// items: [{ id, title, message, read, type, createdAt }]
+// To-do reminders (pinned) first, then unread, then read; each group keeps its newest-first order
+function sortPinnedThenUnread(items) {
+    const rank = (item) => (item.pinned ? 0 : item.read ? 2 : 1);
+    return [...items].sort((first, second) => rank(first) - rank(second));
+}
+
+// items: [{ id, title, message, read, pinned, type, createdAt }]
 // unreadCount: how many can be marked read (summary reminders don't count)
 // onClose: closes the panel on Escape or a tap outside it. Taps on the bell itself are ignored
 // (the panel and its bell share one wrapper), so the bell can still toggle it.
@@ -78,7 +84,7 @@ export default function NotificationPanel({ items, unreadCount, onItemClick, onM
                 {items.length === 0 ? (
                     <p className="np-empty">You're all caught up.</p>
                 ) : (
-                    items.map((item) => (
+                    sortPinnedThenUnread(items).map((item) => (
                         <button
                             key={item.id}
                             type="button"

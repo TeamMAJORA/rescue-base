@@ -192,6 +192,21 @@ export default function IntakeForecast() {
         loadForecast(); // eslint-disable-line react-hooks/set-state-in-effect -- load data on mount
     }, [loadForecast]);
 
+    // Shelter space, to show the monthly average as a share of it (the card works without it)
+    const [shelterCapacity, setShelterCapacity] = useState(null);
+
+    useEffect(() => {
+        fetch(`${API}/api/settings/capacity`, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+                "ngrok-skip-browser-warning": "true",
+            },
+        })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((data) => setShelterCapacity(Number(data?.shelterCapacity) || null))
+            .catch((error) => console.error("Shelter capacity error:", error));
+    }, []);
+
     const history = useMemo(() => forecast?.history || [], [forecast]);
     const target = forecast?.target;
     const [showData, setShowData] = useState(true); // monthly table starts open
@@ -293,6 +308,9 @@ export default function IntakeForecast() {
                             <div>
                                 <small>Average per month</small>
                                 <b>{formatNumber(stats.average, 1)}</b>
+                                {shelterCapacity && (
+                                    <em>about {Math.round((stats.average / shelterCapacity) * 100)}% of {shelterCapacity} spaces</em>
+                                )}
                             </div>
                             <div>
                                 <small>Busiest month</small>

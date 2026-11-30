@@ -467,10 +467,15 @@ export default function AdminDashboard({ setPage }) {
                 }),
 
                 fetch(`${API}/api/foster/assignments`, {
+
                     headers: {
+
                         Authorization: `Bearer ${token}`,
+
                         "ngrok-skip-browser-warning": "true",
+
                     },
+
                 }),
 
                 fetch(`${API}/api/foster/applications`, {
@@ -490,63 +495,58 @@ export default function AdminDashboard({ setPage }) {
             );
 
             const adoptionApplications = adoptionData.applications || [];
-            const fosterAssignments = fosterData.assignments || [];
 
             const pendingApplication = adoptionApplications.filter(
                 (application) => application.status === "pending"
             );
 
-            const activeFosters = fosterAssignments.filter(
-                (assignment) => assignment.status === "active"
-            );
-
-            const completedFosters = fosterAssignments.filter(
-                (assignment) => assignment.status === "completed"
-            );
-
-            // Saved notifications first, then the summary counts
             const savedNotifications = await fetchRecentNotifications().catch((error) => {
                 console.error("Load saved notifications error:", error);
                 return [];
             });
 
-            const newNotifications = [...savedNotifications];
+            // To-do reminders are counts, not messages: pinned on top, never "unread"
+            // (they can't be marked read, so they must not keep the badge up)
+            const reminders = [];
 
             if (pendingApplication.length > 0) {
-                newNotifications.push({
-                    id: "pending-applcations",
+                reminders.push({
+                    id: "pending-applications",
                     title: "Pending adoption applications",
-                    message: `${pendingApplication.length} application(s) waiting for review.`,
+                    message: `${pendingApplication.length} waiting for review.`,
                     page: "adoption-applications",
+                    read: true,
+                    pinned: true,
                 });
             }
-        
+
             if (pendingFosterApplications.length > 0) {
-                newNotifications.push({
+                reminders.push({
                     id: "pending-foster-applications",
                     title: "Pending foster applications",
-                    message: `${pendingFosterApplications.length} foster application(s) waiting for review.`,
+                    message: `${pendingFosterApplications.length} waiting for review.`,
                     page: "foster-care",
+                    read: true,
+                    pinned: true,
                 });
             }
 
-            if (activeFosters.length > 0) {
-                newNotifications.push({
+            const activeFosterCount = (fosterData.assignments || []).filter(
+                (assignment) => assignment.status === "active"
+            ).length;
+
+            if (activeFosterCount > 0) {
+                reminders.push({
                     id: "active-fosters",
-                    title: "Active foster assignment",
-                    message: `${activeFosters.length} foster assignments(s) currently in progress.`,
+                    title: "Active foster assignments",
+                    message: `${activeFosterCount} in progress.`,
                     page: "foster-care",
+                    read: true,
+                    pinned: true,
                 });
             }
 
-            if (completedFosters.length > 0) {
-                newNotifications.push({
-                    id: "completed-fosters",
-                    title: "Completed foster assignment",
-                    message: `${completedFosters.length} foster assignment(s) completed.`,
-                    page: "foster-care",
-                });
-            }
+            const newNotifications = [...reminders, ...savedNotifications];
 
             setNotification(newNotifications);
         } catch (error) {
