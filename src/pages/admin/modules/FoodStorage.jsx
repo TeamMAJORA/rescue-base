@@ -1262,8 +1262,8 @@ function SuppliesHistory() {
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search item, reason or person…"
-                        aria-label="Search history"
+                        placeholder="Search item or person"
+                        aria-label="Search history by item, reason or person"
                     />
                 </label>
                 <select className="al2-select" value={kind} aria-label="Type" onChange={(event) => setKind(event.target.value)}>
@@ -1283,7 +1283,7 @@ function SuppliesHistory() {
                 </p>
             ) : (
                 <div className="al2-table-wrap">
-                    <table className="al2-table">
+                    <table className="al2-table fs-history-table">
                         <thead>
                             <tr>
                                 <th>Time</th>
@@ -1304,8 +1304,8 @@ function SuppliesHistory() {
                                         <td className="al2-time">
                                             {formatTime(row.date)}
                                         </td>
-                                        <td><b>{row.entry.item}</b></td>
-                                        <td>
+                                        <td className="fs-history-item"><b>{row.entry.item}</b></td>
+                                        <td className="fs-history-change">
                                             {row.entry.kind === "stock" ? (
                                                 <span className={`fs-history-amount ${row.entry.action}`}>
                                                     {row.entry.action === "add" ? "+" : "−"}
@@ -1326,7 +1326,7 @@ function SuppliesHistory() {
                                                 </small>
                                             )}
                                         </td>
-                                        <td>{row.entry.by || "—"}</td>
+                                        <td className="fs-history-by">{row.entry.by || "—"}</td>
                                     </tr>
                                 )
                             )}

@@ -13,6 +13,10 @@ export default function AppDialogs() {
     const [promptError, setPromptError] = useState("");
     const [toasts, setToasts] = useState([]);
 
+    function dismissToast(id) {
+        setToasts((current) => current.filter((toast) => toast.id !== id));
+    }
+
     useEffect(() => {
         window.rbConfirm = (options) =>
             new Promise((resolve) => {
@@ -26,12 +30,11 @@ export default function AppDialogs() {
                 setDialog({ ...options, kind: "prompt", resolve });
             });
 
+        // Errors stay longer so there's time to read them; any toast closes on tap
         window.rbToast = (text, tone = "success") => {
             const id = `${Date.now()}-${Math.random()}`;
             setToasts((current) => [...current, { id, text, tone }]);
-            setTimeout(() => {
-                setToasts((current) => current.filter((toast) => toast.id !== id));
-            }, 3200);
+            setTimeout(() => dismissToast(id), tone === "error" ? 6000 : 3200);
         };
 
         return () => {
@@ -130,10 +133,17 @@ export default function AppDialogs() {
 
             <div className="ao-toasts" aria-live="polite">
                 {toasts.map((toast) => (
-                    <div key={toast.id} className={`ao-toast ${toast.tone}`} role={toast.tone === "error" ? "alert" : undefined}>
+                    <button
+                        key={toast.id}
+                        type="button"
+                        className={`ao-toast ${toast.tone}`}
+                        role={toast.tone === "error" ? "alert" : undefined}
+                        title="Tap to close"
+                        onClick={() => dismissToast(toast.id)}
+                    >
                         <i aria-hidden="true">{toast.tone === "error" ? "!" : <Icon name="check" />}</i>
                         {toast.text}
-                    </div>
+                    </button>
                 ))}
             </div>
         </>

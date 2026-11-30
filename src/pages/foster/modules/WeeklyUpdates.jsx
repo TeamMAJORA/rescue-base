@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatDate, formatDateTime } from "../../../utils/formatDate";
 import NumberInput from "../../../components/system/NumberInput";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 // Care Updates — weekly care report for the foster's active pet
 // (replaces the old "Weekly Updates" + "Foster Updates" pages)
@@ -524,28 +525,30 @@ export default function WeeklyUpdates({ assignment: assignedPet, refreshAssignme
                                 />
                             </label>
                         </div>
-                        <select
-                            className="ao-dropdown"
-                            value={healthFilter}
-                            onChange={(e) => setHealthFilter(e.target.value)}
-                            aria-label="Health"
-                        >
-                            <option value="All">Any health</option>
-                            {healthOptions.map((h) => (
-                                <option key={h} value={h}>
-                                    {h}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            className="ao-dropdown"
-                            value={sort}
-                            onChange={(e) => setSort(e.target.value)}
-                            aria-label="Sort"
-                        >
-                            <option value="newest">Newest first</option>
-                            <option value="oldest">Oldest first</option>
-                        </select>
+                        <FilterSheet activeCount={(healthFilter !== "All") + (sort !== "newest")} onReset={() => { setHealthFilter("All"); setSort("newest"); }} resultLabel={`Show ${filtered.length} ${filtered.length === 1 ? "update" : "updates"}`}>
+                            <select
+                                className="ao-dropdown"
+                                value={healthFilter}
+                                onChange={(e) => setHealthFilter(e.target.value)}
+                                aria-label="Health"
+                            >
+                                <option value="All">Any health</option>
+                                {healthOptions.map((h) => (
+                                    <option key={h} value={h}>
+                                        {h}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                className="ao-dropdown"
+                                value={sort}
+                                onChange={(e) => setSort(e.target.value)}
+                                aria-label="Sort"
+                            >
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </FilterSheet>
                     </div>
 
                     <p className="ao-results">

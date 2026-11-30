@@ -27,6 +27,7 @@
     --white-yellow: #fff7cb;
     --line: #e3d5b5;
     --line-soft: #efe4cb;
+    --scrollbar-thumb: #d4d0c8;  /* slim scrollbar on pages and the notification list */
 
     /* Status: strong colour for text/icons, soft for backgrounds */
     --green: #2f8f5b;
@@ -1308,4 +1309,11 @@ img.inline-icon {
 @media (prefers-reduced-motion: reduce) {
     .rb-drill-forward,
     .rb-drill-back { animation-name: rb-fade-in; }
+}
+
+/* One slim scrollbar for every role: the page and the notification list */
+html,
+.np-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
 }

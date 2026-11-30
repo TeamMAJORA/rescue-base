@@ -789,3 +789,24 @@
     .fs-table td::before { content: attr(data-label); flex: none; color: var(--brown-soft); font-size: 14px; font-weight: 600; text-align: left; }
     .fs-table td > * { max-width: 65%; }
 }
+
+/* Supplies history: chips stay on one line; on phones each change is a short two-line row */
+.fs-history-amount {
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .fs-history-table { min-width: 0; }
+    .fs-history-table thead { display: none; }
+    .fs-history-table,
+    .fs-history-table tbody { display: block; width: 100%; }
+    .fs-history-table tr:not(.al2-day) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 12px; border-top: 1px solid var(--line-soft); }
+    .fs-history-table tr.al2-day { display: block; }
+    .fs-history-table tr.al2-day td { display: block; }
+    .fs-history-table tr:not(.al2-day) td { padding: 0; border: 0; }
+    .fs-history-table td.fs-history-item { grid-column: 1; grid-row: 1; }
+    .fs-history-table td.fs-history-change { grid-column: 2; grid-row: 1; justify-self: end; }
+    .fs-history-table td.al2-activity { grid-column: 1 / -1; grid-row: 2; font-size: 13px; }
+    .fs-history-table td.al2-time { grid-column: 1; grid-row: 3; font-size: 12px; color: var(--brown-muted); }
+    .fs-history-table td.fs-history-by { grid-column: 2; grid-row: 3; justify-self: end; font-size: 12px; color: var(--brown-muted); }
+}

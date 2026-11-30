@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatDate, formatTime } from "../../../utils/formatDate";
 import LoadingState from "../../../components/system/LoadingState";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 const API = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
 const PAGE_SIZE = 50;
@@ -231,44 +232,46 @@ export default function ActivityLog() {
                         />
                     </label>
 
-                    {users.length > 0 && (
-                        <select className="al2-select" value={userFilter} aria-label="User" onChange={(event) => setUserFilter(event.target.value)}>
-                            <option value="">All users</option>
-                            {users.map((user) => (
-                                <option key={user._id} value={user._id}>
-                                    {userLabel(user)}
-                                    {user.role ? ` (${roleLabel(user.role)})` : ""}
+                    <FilterSheet activeCount={(userFilter !== "") + (typeFilter !== "") + (startDate !== "" || endDate !== "")} onReset={() => { setUserFilter(""); setTypeFilter(""); setStartDate(""); setEndDate(""); }} resultLabel={`Show ${matching} ${matching === 1 ? "entry" : "entries"}`}>
+                        {users.length > 0 && (
+                            <select className="al2-select" value={userFilter} aria-label="User" onChange={(event) => setUserFilter(event.target.value)}>
+                                <option value="">All users</option>
+                                {users.map((user) => (
+                                    <option key={user._id} value={user._id}>
+                                        {userLabel(user)}
+                                        {user.role ? ` (${roleLabel(user.role)})` : ""}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+
+                        <select className="al2-select" value={typeFilter} aria-label="Type" onChange={(event) => setTypeFilter(event.target.value)}>
+                            <option value="">All types</option>
+                            {types.map((type) => (
+                                <option key={type} value={type}>
+                                    {type}
                                 </option>
                             ))}
                         </select>
-                    )}
 
-                    <select className="al2-select" value={typeFilter} aria-label="Type" onChange={(event) => setTypeFilter(event.target.value)}>
-                        <option value="">All types</option>
-                        {types.map((type) => (
-                            <option key={type} value={type}>
-                                {type}
-                            </option>
-                        ))}
-                    </select>
-
-                    <div className={`al2-dates${validDateRange ? "" : " is-invalid"}`}>
-                        <input
-                            type="date"
-                            value={startDate}
-                            max={endDate || undefined}
-                            aria-label="From date"
-                            onChange={(event) => setStartDate(event.target.value)}
-                        />
-                        <span aria-hidden="true">–</span>
-                        <input
-                            type="date"
-                            value={endDate}
-                            min={startDate || undefined}
-                            aria-label="To date"
-                            onChange={(event) => setEndDate(event.target.value)}
-                        />
-                    </div>
+                        <div className={`al2-dates${validDateRange ? "" : " is-invalid"}`}>
+                            <input
+                                type="date"
+                                value={startDate}
+                                max={endDate || undefined}
+                                aria-label="From date"
+                                onChange={(event) => setStartDate(event.target.value)}
+                            />
+                            <span aria-hidden="true">–</span>
+                            <input
+                                type="date"
+                                value={endDate}
+                                min={startDate || undefined}
+                                aria-label="To date"
+                                onChange={(event) => setEndDate(event.target.value)}
+                            />
+                        </div>
+                    </FilterSheet>
 
                     {hasFilters && (
                         <button type="button" className="al2-clear" onClick={clearFilters}>

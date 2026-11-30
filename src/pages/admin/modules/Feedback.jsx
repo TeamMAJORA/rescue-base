@@ -4,6 +4,7 @@ import { askConfirm, notify } from "../../../utils/dialogs";
 import { formatDate, formatDateTime } from "../../../utils/formatDate";
 import LoadingState from "../../../components/system/LoadingState";
 import Icon from "../../../components/system/Icon";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -380,39 +381,41 @@ export default function Feedback() {
                         />
                     </label>
 
-                    <select className="fb2-select" value={category} aria-label="Category" onChange={(event) => setCategory(event.target.value)}>
-                        <option value="all">All categories</option>
-                        {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                            <option key={value} value={value}>
-                                {label}
-                            </option>
-                        ))}
-                    </select>
+                    <FilterSheet activeCount={(category !== "all") + (rating !== "all") + (role !== "all") + (sort !== "newest")} onReset={() => { setCategory("all"); setRating("all"); setRole("all"); setSort("newest"); }} resultLabel={`Show ${shown.length} ${shown.length === 1 ? "message" : "messages"}`}>
+                        <select className="fb2-select" value={category} aria-label="Category" onChange={(event) => setCategory(event.target.value)}>
+                            <option value="all">All categories</option>
+                            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
 
-                    <select className="fb2-select" value={rating} aria-label="Rating" onChange={(event) => setRating(event.target.value)}>
-                        <option value="all">All ratings</option>
-                        {[5, 4, 3, 2, 1].map((n) => (
-                            <option key={n} value={n}>
-                                {n} star{n > 1 ? "s" : ""}
-                            </option>
-                        ))}
-                    </select>
+                        <select className="fb2-select" value={rating} aria-label="Rating" onChange={(event) => setRating(event.target.value)}>
+                            <option value="all">All ratings</option>
+                            {[5, 4, 3, 2, 1].map((n) => (
+                                <option key={n} value={n}>
+                                    {n} star{n > 1 ? "s" : ""}
+                                </option>
+                            ))}
+                        </select>
 
-                    <select className="fb2-select" value={role} aria-label="Role" onChange={(event) => setRole(event.target.value)}>
-                        <option value="all">All roles</option>
-                        {Object.entries(ROLE_LABELS).map(([value, label]) => (
-                            <option key={value} value={value}>
-                                {label}
-                            </option>
-                        ))}
-                    </select>
+                        <select className="fb2-select" value={role} aria-label="Role" onChange={(event) => setRole(event.target.value)}>
+                            <option value="all">All roles</option>
+                            {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
 
-                    <select className="fb2-select" value={sort} aria-label="Sort" onChange={(event) => setSort(event.target.value)}>
-                        <option value="newest">Newest first</option>
-                        <option value="oldest">Oldest first</option>
-                        <option value="highest">Highest rating</option>
-                        <option value="lowest">Lowest rating</option>
-                    </select>
+                        <select className="fb2-select" value={sort} aria-label="Sort" onChange={(event) => setSort(event.target.value)}>
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="highest">Highest rating</option>
+                            <option value="lowest">Lowest rating</option>
+                        </select>
+                    </FilterSheet>
                 </div>
 
                 {loading ? (

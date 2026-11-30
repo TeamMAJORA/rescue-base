@@ -1095,12 +1095,12 @@ export default function AdminOverview({ onNavigate }) {
                                     <div className="db2-util-head">
                                         <div>
                                             <b>Next month (AI forecast)</b>
-                                            <small>+{data.forecast} expected → about {forecastTotal} of {capacity}</small>
+                                            <small>{forecastTotal} of {capacity} animals</small>
                                         </div>
-                                        <span style={{ color: percentColor(forecastPercent) }}>{forecastPercent}%</span>
+                                        <span className="is-text" style={{ color: percentColor(forecastPercent) }}>+{data.forecast} expected</span>
                                     </div>
                                     <div className="db2-meter is-thick">
-                                        <i className="is-striped" style={{ width: `${Math.min(100, forecastPercent)}%` }} />
+                                        <i style={{ width: `${Math.min(100, forecastPercent)}%`, background: barColor(forecastPercent) }} />
                                     </div>
                                 </div>
                             )}

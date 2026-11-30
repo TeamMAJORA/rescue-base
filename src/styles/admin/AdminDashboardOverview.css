@@ -108,7 +108,6 @@
 .db2-meter.is-thick { height: 10px; }
 .db2-meter i { display: block; height: 100%; background: var(--orange); }
 .db2-food-item.is-low .db2-meter i { background: var(--red); }
-.db2-meter i.is-striped { background: repeating-linear-gradient(45deg, var(--green) 0 6px, var(--green) 6px 12px); }
 .db2-ok, .db2-low { font-size: 12px; font-weight: 800; }
 .db2-ok { color: var(--green); }
 .db2-low { color: var(--red-dark); }
@@ -132,6 +131,7 @@
 .db2-util-head b { font-size: 14px; }
 .db2-util-head small { display: block; font-size: 12px; color: var(--brown-muted); }
 .db2-util-head > span { font-size: 20px; font-weight: 800; }
+.db2-util-head > span.is-text { font-size: 14px; white-space: nowrap; }
 
 .db2-list { display: grid; gap: 8px; }
 .db2-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 12px; border: 1px solid var(--line-soft); background: var(--cream-card); text-align: left; font: inherit; color: inherit; cursor: pointer; }

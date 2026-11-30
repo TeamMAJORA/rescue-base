@@ -12,6 +12,7 @@ import FormTracker from "../../../components/system/FormTracker";
 import LocationPicker from "../../../components/system/LocationPicker";
 import { readFormDraft, useFormDraft } from "../../../utils/useFormDraft";
 import { formatTime } from "../../../utils/formatDate";
+import FilterSheet from "../../../components/system/FilterSheet";
 
 
 // Lost/found dates: up to 5 years back, never in the future
@@ -1271,25 +1272,27 @@ if (showReportForm && canSubmitReport) {
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search by name, breed or location…"
                     />
-                    <select
-                        className="pet-list-select"
-                        aria-label="Species"
-                        value={speciesFilter}
-                        onChange={(e) => setSpeciesFilter(e.target.value)}
-                    >
-                        <option value="all">Species: All</option>
-                        <option value="Dog">Species: Dogs</option>
-                        <option value="Cat">Species: Cats</option>
-                    </select>
-                    <select
-                        className="pet-list-select"
-                        aria-label="Sort reports"
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value)}
-                    >
-                        <option value="newest">Sort: Newest</option>
-                        <option value="oldest">Sort: Oldest</option>
-                    </select>
+                    <FilterSheet activeCount={(speciesFilter !== "all") + (sortBy !== "newest")} onReset={() => { setSpeciesFilter("all"); setSortBy("newest"); }} resultLabel={`Show ${visibleReports.length} ${visibleReports.length === 1 ? "report" : "reports"}`}>
+                        <select
+                            className="pet-list-select"
+                            aria-label="Species"
+                            value={speciesFilter}
+                            onChange={(e) => setSpeciesFilter(e.target.value)}
+                        >
+                            <option value="all">Species: All</option>
+                            <option value="Dog">Species: Dogs</option>
+                            <option value="Cat">Species: Cats</option>
+                        </select>
+                        <select
+                            className="pet-list-select"
+                            aria-label="Sort reports"
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                        >
+                            <option value="newest">Sort: Newest</option>
+                            <option value="oldest">Sort: Oldest</option>
+                        </select>
+                    </FilterSheet>
                 </div>
 
                 <div className="lf-tabs-row">

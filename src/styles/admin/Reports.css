@@ -1472,11 +1472,48 @@
 .ns2-progress { width: 120px; height: 8px; background: var(--line-soft); overflow: hidden; margin-bottom: 4px; }
 .ns2-progress span { display: block; height: 100%; background: var(--orange); }
 .ns2-progress span.is-done { background: var(--green); }
-.ns2-remaining { font-weight: 800; font-size: 16px; }
 .rs2-status:not(.is-active):not(.is-completed):not(.is-pending):not(.is-accepted):not(.is-open) { background: var(--cream-card); color: var(--brown-muted); }
 .rs2-status.is-open { background: var(--line-soft); color: var(--orange-dark); }
-.ns2-actions { display: grid; grid-template-columns: 52px 76px 32px; gap: 8px; justify-content: end; align-items: center; }
-.ns2-actions .rs2-mini { width: 100%; justify-content: center; text-align: center; }
+.ns2-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+
+/* Small icon buttons, same as the Animals cards (edit = pencil, close = check, reopen = arrow) */
+.ns2-icon-btn { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--brown); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.ns2-icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ns2-icon-btn:hover { border-color: var(--orange); background: var(--peach-soft); }
+.ns2-icon-btn.is-close { border-color: var(--green-soft); color: var(--green); }
+.ns2-icon-btn.is-close:hover { border-color: var(--green); background: var(--green); color: var(--white); }
+.ns2-icon-btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.rs2-head .ns2-add-btn { order: 3; width: auto; min-height: 40px; margin: 0; padding: 0 16px; }
+.rs2-head:has(.ns2-add-btn) h3 { margin-right: auto; }
+.rs2-head:has(.ns2-add-btn) .rs2-chips { order: 2; }
+
+/* Add / edit supply window */
+.ns2-dialog { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 20px; box-shadow: var(--shadow-modal); }
+.ns2-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ns2-dialog-close { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--white); color: var(--brown); cursor: pointer; }
+.ns2-dialog-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.ns2-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.ns2-dialog-actions { display: flex; gap: 8px; }
+.ns2-dialog-actions .rs2-submit { width: auto; margin: 0; padding: 0 20px; }
+.ns2-delete-link { padding: 0; border: 0; background: none; color: var(--red); font: inherit; font-size: 14px; font-weight: 800; text-decoration: underline; cursor: pointer; }
+
+/* Phones: each supply is a small card instead of a wide table row */
+@media (max-width: 640px) {
+    .ns2-table thead { display: none; }
+    .ns2-table, .ns2-table tbody { display: block; }
+    .ns2-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px; border-top: 1px solid var(--line-soft); }
+    .ns2-table tbody tr:first-child { border-top: 0; }
+    .ns2-table td { padding: 0; border: 0; }
+    .ns2-table td.ns2-item { grid-column: 1; grid-row: 1; }
+    .ns2-table td.ns2-pri { grid-column: 2; grid-row: 1; justify-self: end; }
+    .ns2-table td.ns2-prog { grid-column: 1; grid-row: 2; align-self: center; }
+    .ns2-table td.ns2-act { grid-column: 2; grid-row: 2; }
+    .ns2-table td.ns2-status { grid-column: 1 / -1; }
+    .ns2-table .ns2-progress { width: 100%; }
+    .ns2-icon-btn { width: 40px; height: 40px; }
+    .rs2-head .ns2-add-btn { order: 1; }
+}
 
 /* Settings tabs: arrow buttons appear on a side when more tabs are hidden there (phones) */
 .as2-nav-wrap { position: relative; min-width: 0; }
@@ -1801,5 +1838,12 @@
 
     .ra-facts {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Activity log filter sheet (phones): the date range takes a full row */
+@media (max-width: 640px) {
+    .fsheet.is-open > .al2-dates {
+        flex-basis: 100%;
     }
 }

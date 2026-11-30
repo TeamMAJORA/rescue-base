@@ -81,6 +81,10 @@ export default function FosterNotifications({
                 onOpenAdopterPage?.("donation-history");
                 break;
 
+            case "feedback_reply":
+                onOpenAdopterPage?.("feedback");
+                break;
+
             default:
                 setActivePage("dashboard");
                 break;

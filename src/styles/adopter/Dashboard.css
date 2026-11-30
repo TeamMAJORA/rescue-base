@@ -1284,8 +1284,9 @@
         margin-top: 16px;
     }
 
+    /* Not sticky on small screens, but still above the page so the notification panel isn't hidden */
     .adopter-dashboard-topbar {
-        position: static;
+        position: relative;
         padding: 16px 20px;
     }
 

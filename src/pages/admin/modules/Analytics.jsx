@@ -113,8 +113,10 @@ export default function Analytics() {
                 
                 notify("Analytics loaded.");
             } catch (err) {
-                notifyError("Analytics loading failed.");
+                // A cancelled request (page closed or reloaded) is not a failure
                 if (err.name === "AbortError") return;
+
+                notifyError("Analytics loading failed.");
 
                 console.error("Analytics loading error:", err);
                 setError(err.message || "Failed to load analytics.");

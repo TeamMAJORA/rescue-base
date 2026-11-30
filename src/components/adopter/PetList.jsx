@@ -6,6 +6,7 @@ import { useSavedPets } from "../../utils/savedPets";
 import QrScanDialog from "../system/QrScanDialog";
 import { TAG_CODE_PATTERN, lookupAnimalByTag, tagCodeFrom } from "../../utils/qrTag";
 import { getAnimalStatus } from "../../utils/petStatus";
+import FilterSheet from "../system/FilterSheet";
 
 const STATUS_PILLS = [
     { key: "all", label: "All pets" },
@@ -116,27 +117,29 @@ export default function PetList({
                     <Icon name="qr" /> Scan QR
                 </button>
 
-                <select
-                    className="pet-list-select"
-                    aria-label="Species"
-                    value={typeFilter}
-                    onChange={(event) => setTypeFilter(event.target.value)}
-                >
-                    <option value="all">Species: All</option>
-                    <option value="dog">Species: Dogs</option>
-                    <option value="cat">Species: Cats</option>
-                </select>
+                <FilterSheet activeCount={(typeFilter !== "all") + (sortBy !== "newest")} onReset={() => { setTypeFilter("all"); setSortBy("newest"); }} resultLabel={`Show ${visiblePets.length} ${visiblePets.length === 1 ? "pet" : "pets"}`}>
+                    <select
+                        className="pet-list-select"
+                        aria-label="Species"
+                        value={typeFilter}
+                        onChange={(event) => setTypeFilter(event.target.value)}
+                    >
+                        <option value="all">Species: All</option>
+                        <option value="dog">Species: Dogs</option>
+                        <option value="cat">Species: Cats</option>
+                    </select>
 
-                <select
-                    className="pet-list-select"
-                    aria-label="Sort pets"
-                    value={sortBy}
-                    onChange={(event) => setSortBy(event.target.value)}
-                >
-                    <option value="newest">Sort: Newest</option>
-                    <option value="oldest">Sort: Oldest</option>
-                    <option value="name">Sort: Name A–Z</option>
-                </select>
+                    <select
+                        className="pet-list-select"
+                        aria-label="Sort pets"
+                        value={sortBy}
+                        onChange={(event) => setSortBy(event.target.value)}
+                    >
+                        <option value="newest">Sort: Newest</option>
+                        <option value="oldest">Sort: Oldest</option>
+                        <option value="name">Sort: Name A–Z</option>
+                    </select>
+                </FilterSheet>
             </div>
 
             <div className="pet-list-pills-row">
