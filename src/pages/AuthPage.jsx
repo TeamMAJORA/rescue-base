@@ -34,6 +34,14 @@ const authSlides = MARO_PHOTO_FILES.map((fileName) => `/images/${fileName}`);
 // Passwords are never changed (a space can be part of one).
 const cleanEmail = (value) => value.replace(/\s+/g, "").toLowerCase();
 const cleanName = (value) => value.replace(/\s+/g, " ").trim();
+const cleanUsername = (value) => value.replace(/\s+/g, "").toLowerCase();
+const USERNAME_PATTERN = /^[a-z0-9._]{3,30}$/;
+
+// Login takes a username or an email; only something with "@" is checked as an email
+function loginError(value) {
+    if (!value) return "Enter your username or email.";
+    return value.includes("@") ? emailError(value, false) : "";
+}
 
 const CODE_COPY = {
     signup: { title: "Verify your email", verifying: "Checking…" },
@@ -124,7 +132,9 @@ export default function AuthPage({ mode = "login", setPage }) {
     const previousMode = useRef(mode);
 
     const [currentSlide, setCurrentSlide] = useState(0);
-    const [fullName, setFullName] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -205,8 +215,13 @@ export default function AuthPage({ mode = "login", setPage }) {
     // ----- validation (shown after a field is left, or on submit) -----
     const passwordRule = `At least ${MIN_PASSWORD_LENGTH} characters`;
     const errors = {
-        fullName: cleanName(fullName) ? "" : "Enter your full name.",
+        firstName: cleanName(firstName) ? "" : "Enter your first name.",
+        lastName: cleanName(lastName) ? "" : "Enter your last name.",
+        username: USERNAME_PATTERN.test(cleanUsername(username))
+            ? ""
+            : "Use 3–30 letters, numbers, dots or underscores.",
         email: emailError(cleanEmail(email), isSignup),
+        login: loginError(cleanEmail(email)),
         password: !password
             ? "Enter your password."
             : isSignup && password.length < MIN_PASSWORD_LENGTH ? `Use ${passwordRule.toLowerCase()}.` : "",
@@ -292,23 +307,31 @@ export default function AuthPage({ mode = "login", setPage }) {
         setFormError("");
         setFormSuccess("");
 
-        const names = isSignup ? ["fullName", "email", "password", "confirmPassword"] : ["email", "password"];
+        const names = isSignup
+            ? ["firstName", "lastName", "username", "email", "password", "confirmPassword"]
+            : ["login", "password"];
         if (!validate(names)) return;
 
-        const tidyEmail = cleanEmail(email);
+        const tidyEmail = cleanEmail(email); // on Log in this holds the username or email
         setEmail(tidyEmail);
-        if (isSignup) setFullName(cleanName(fullName));
+        if (isSignup) {
+            setFirstName(cleanName(firstName));
+            setLastName(cleanName(lastName));
+            setUsername(cleanUsername(username));
+        }
         setLoading(true);
 
         try {
             const { ok, data } = isSignup
                 ? await postJson("/api/auth/email/signup", {
-                    username: cleanName(fullName),
+                    firstName: cleanName(firstName),
+                    lastName: cleanName(lastName),
+                    username: cleanUsername(username),
                     email: tidyEmail,
                     password,
                     confirmPassword,
                 })
-                : await postJson("/api/auth/email/login", { email: tidyEmail, password });
+                : await postJson("/api/auth/email/login", { login: tidyEmail, password });
 
             if (!ok) {
                 if (data.needsVerification && data.email) {
@@ -318,7 +341,8 @@ export default function AuthPage({ mode = "login", setPage }) {
                 throw new Error(data.message || "Authentication failed.");
             }
 
-            if (isSignup) {
+            // Sign-up, or a log in with an email that had no account (the server just made one)
+            if (isSignup || data.accountCreated) {
                 openCodeStep("signup", data.email || tidyEmail);
                 return;
             }
@@ -376,7 +400,7 @@ export default function AuthPage({ mode = "login", setPage }) {
                 await finishGoogleLogin(firebaseUser, endpoint);
                 result = { ok: true };
             } else {
-                result = await postJson("/api/auth/email/login", { email: cleanEmail(codeEmail), password });
+                result = await postJson("/api/auth/email/login", { login: cleanEmail(codeEmail), password });
             }
             if (!result.ok) throw new Error(result.data?.message || "We couldn't send a new code." + disabledAccountError(result.data?.message || ""));
 
@@ -494,6 +518,51 @@ export default function AuthPage({ mode = "login", setPage }) {
         );
     }
 
+    function renderTextField(name, label, value, setValue, tidy, autoComplete, hint = "") {
+        const id = `${fieldId}-${name}`;
+        const error = shownError(name);
+        return (
+            <AuthField id={id} label={label} error={error} hint={hint}>
+                <input
+                    id={id}
+                    type="text"
+                    autoComplete={autoComplete}
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                    onBlur={(event) => {
+                        setValue((current) => tidy(current));
+                        touch(name, event.target.value.trim());
+                    }}
+                    aria-invalid={Boolean(error) || undefined}
+                    aria-describedby={error || hint ? `${id}-msg` : undefined}
+                />
+            </AuthField>
+        );
+    }
+
+    function renderLoginField() {
+        const id = `${fieldId}-login`;
+        return (
+            <AuthField id={id} label="Username or email" error={shownError("login")}>
+                <input
+                    id={id}
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    onBlur={(event) => {
+                        setEmail((current) => cleanEmail(current));
+                        touch("login", event.target.value.trim());
+                    }}
+                    aria-invalid={Boolean(shownError("login")) || undefined}
+                    aria-describedby={shownError("login") ? `${id}-msg` : undefined}
+                />
+            </AuthField>
+        );
+    }
+
     function renderPasswordPair(names, values, setters, labels, autoComplete) {
         const [first, second] = names;
         const firstMet = values[0].length >= MIN_PASSWORD_LENGTH;
@@ -562,24 +631,19 @@ export default function AuthPage({ mode = "login", setPage }) {
 
                 <form onSubmit={handleEmailAuth} noValidate>
                     {isSignup && (
-                        <AuthField id={`${fieldId}-fullName`} label="Full name" error={shownError("fullName")}>
-                            <input
-                                id={`${fieldId}-fullName`}
-                                type="text"
-                                autoComplete="name"
-                                value={fullName}
-                                onChange={(event) => setFullName(event.target.value)}
-                                onBlur={(event) => {
-                                    setFullName((current) => cleanName(current));
-                                    touch("fullName", event.target.value.trim());
-                                }}
-                                aria-invalid={Boolean(shownError("fullName")) || undefined}
-                                aria-describedby={shownError("fullName") ? `${fieldId}-fullName-msg` : undefined}
-                            />
-                        </AuthField>
+                        <>
+                            <div className="auth-name-row">
+                                {renderTextField("firstName", "First name", firstName, setFirstName, cleanName, "given-name")}
+                                {renderTextField("lastName", "Last name", lastName, setLastName, cleanName, "family-name")}
+                            </div>
+                            {renderTextField(
+                                "username", "Username", username, setUsername, cleanUsername, "username",
+                                "You'll use this or your email to log in. Letters, numbers, dots and underscores."
+                            )}
+                        </>
                     )}
 
-                    {renderEmailField()}
+                    {isSignup ? renderEmailField() : renderLoginField()}
 
                     {isSignup ? (
                         renderPasswordPair(

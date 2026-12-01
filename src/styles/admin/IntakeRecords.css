@@ -2721,6 +2721,12 @@ a.ao-tag {
     box-shadow: var(--shadow-modal);
 }
 
+.um-name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
 .um-modal-sub {
     margin: -8px 0 0;
     color: var(--brown-soft);
