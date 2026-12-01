@@ -12,6 +12,8 @@ import FilterSheet from "../../../components/system/FilterSheet";
 const API = import.meta.env.VITE_BACKEND_URL;
 
 const initialAddForm = {
+    firstName: "",
+    lastName: "",
     username: "",
     email: "",
     password: "",
@@ -19,6 +21,8 @@ const initialAddForm = {
 };
 
 const initialEditForm = {
+    firstName: "",
+    lastName: "",
     username: "",
     role: "adopter",
     status: "active",
@@ -133,7 +137,9 @@ export default function UserManagement() {
         setEditingUser(user);
 
         setEditForm({
-            username: user.username || user.name || "",
+            firstName: user.firstName || "",
+            lastName: user.lastName || "",
+            username: user.username || "",
             role: user.role || "adopter",
             status: user.status || "active",
             verified: Boolean(user.verified),
@@ -240,6 +246,14 @@ export default function UserManagement() {
         }
     }
 
+    // Names are only sent when changed: accounts made at login have none yet, and that's allowed
+    function changedEditFields() {
+        const fields = { ...editForm };
+        if (fields.firstName === (editingUser.firstName || "")) delete fields.firstName;
+        if (fields.lastName === (editingUser.lastName || "")) delete fields.lastName;
+        return fields;
+    }
+
     async function handleUpdateUser(e) {
         e.preventDefault();
 
@@ -257,7 +271,7 @@ export default function UserManagement() {
                         Authorization: `Bearer ${token}`,
                         "ngrok-skip-browser-warning": "true",
                     },
-                    body: JSON.stringify(editForm),
+                    body: JSON.stringify(changedEditFields()),
                 }
             );
 
@@ -771,6 +785,17 @@ export default function UserManagement() {
                     <form className="um-modal" onSubmit={handleAddUser} onClick={(e) => e.stopPropagation()}>
                         <h3>Add user</h3>
 
+                        <div className="um-name-row">
+                            <label className="gs-field">
+                                First name
+                                <input name="firstName" value={addForm.firstName} autoComplete="off" onChange={handleAddFormChange} required />
+                            </label>
+                            <label className="gs-field">
+                                Last name
+                                <input name="lastName" value={addForm.lastName} autoComplete="off" onChange={handleAddFormChange} required />
+                            </label>
+                        </div>
+
                         <label className="gs-field">
                             Username
                             <input name="username" value={addForm.username} autoComplete="off" onChange={handleAddFormChange} required />
@@ -817,6 +842,17 @@ export default function UserManagement() {
                     <form className="um-modal" onSubmit={handleUpdateUser} onClick={(e) => e.stopPropagation()}>
                         <h3>Edit user</h3>
                         <p className="um-modal-sub">{editingUser.email}</p>
+
+                        <div className="um-name-row">
+                            <label className="gs-field">
+                                First name
+                                <input name="firstName" value={editForm.firstName} autoComplete="off" onChange={handleEditFormChange} />
+                            </label>
+                            <label className="gs-field">
+                                Last name
+                                <input name="lastName" value={editForm.lastName} autoComplete="off" onChange={handleEditFormChange} />
+                            </label>
+                        </div>
 
                         <label className="gs-field">
                             Username

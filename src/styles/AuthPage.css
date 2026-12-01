@@ -170,6 +170,20 @@
     margin-bottom: 20px;
 }
 
+/* First name + Last name share one row; they stack on small phones */
+.auth-name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 360px) {
+    .auth-name-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
 .auth-field-head {
     display: flex;
     align-items: baseline;

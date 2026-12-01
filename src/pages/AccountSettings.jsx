@@ -66,6 +66,8 @@ function syncStoredUser(user) {
         localStorage.setItem("rescuebase_user", JSON.stringify({
             ...stored,
             name: user.name,
+            firstName: user.firstName,
+            lastName: user.lastName,
             username: user.username,
             profileImage: user.profileImage,
         }));
@@ -97,7 +99,7 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
     const [notice, setNotice] = useState(null);
 
     // Profile form
-    const [profile, setProfile] = useState({ name: "", username: "", profileImage: "" });
+    const [profile, setProfile] = useState({ firstName: "", lastName: "", username: "", profileImage: "" });
     const [uploading, setUploading] = useState(false);
     const [savingProfile, setSavingProfile] = useState(false);
 
@@ -141,7 +143,8 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
     const applyUser = useCallback((next) => {
         setUser(next);
         setProfile({
-            name: next.name || "",
+            firstName: next.firstName || "",
+            lastName: next.lastName || "",
             username: next.username || "",
             profileImage: next.profileImage || "",
         });
@@ -185,7 +188,8 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
 
     // ---------- Profile ----------
     const profileDirty = user && (
-        profile.name !== (user.name || "") ||
+        profile.firstName !== (user.firstName || "") ||
+        profile.lastName !== (user.lastName || "") ||
         profile.username !== (user.username || "") ||
         profile.profileImage !== (user.profileImage || "")
     );
@@ -226,8 +230,8 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
 
     async function saveProfile(event) {
         event.preventDefault();
-        if (!profile.name.trim()) {
-            flash("error", "Name is required.");
+        if (!profile.firstName.trim() || !profile.lastName.trim()) {
+            flash("error", "First and last name are required.");
             return;
         }
 
@@ -237,8 +241,9 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
                 method: "PATCH",
                 headers: { ...(authHeaders()), "ngrok-skip-browser-warning": "true" },
                 body: JSON.stringify({
-                    name: profile.name.trim(),
-                    username: profile.username.trim(),
+                    firstName: profile.firstName.trim(),
+                    lastName: profile.lastName.trim(),
+                    username: profile.username.trim().toLowerCase(),
                     profileImage: profile.profileImage,
                 }),
             });
@@ -382,7 +387,7 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
 
                             <div className="as2-photo-row">
                                 <span className="as2-avatar">
-                                    {photo ? <img src={photo} alt="" /> : initials(profile.name)}
+                                    {photo ? <img src={photo} alt="" /> : initials(`${profile.firstName} ${profile.lastName}`)}
                                 </span>
                                 <div className="as2-photo-actions">
                                     <label className={`as2-btn ${uploading ? "is-disabled" : ""}`}>
@@ -404,14 +409,25 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
 
                             <div className="as2-fields">
                                 <label className="as2-field">
-                                    <span>Full name</span>
+                                    <span>First name</span>
                                     <input
-                                        value={profile.name}
-                                        autoComplete="name"
-                                        maxLength={80}
-                                        data-required-message="Enter your name."
+                                        value={profile.firstName}
+                                        autoComplete="given-name"
+                                        maxLength={50}
+                                        data-required-message="Enter your first name."
                                         required
-                                        onChange={(event) => setProfile((current) => ({ ...current, name: event.target.value }))}
+                                        onChange={(event) => setProfile((current) => ({ ...current, firstName: event.target.value }))}
+                                    />
+                                </label>
+                                <label className="as2-field">
+                                    <span>Last name</span>
+                                    <input
+                                        value={profile.lastName}
+                                        autoComplete="family-name"
+                                        maxLength={50}
+                                        data-required-message="Enter your last name."
+                                        required
+                                        onChange={(event) => setProfile((current) => ({ ...current, lastName: event.target.value }))}
                                     />
                                 </label>
                                 <label className="as2-field">
@@ -425,8 +441,9 @@ export default function AccountSettings({ onLogout, onApplyRole, extraTabs = [],
                                         placeholder="e.g. juan.dc"
                                         onChange={(event) => setProfile((current) => ({ ...current, username: event.target.value }))}
                                     />
+                                    <small>Used to log in.</small>
                                 </label>
-                                <label className="as2-field is-wide">
+                                <label className="as2-field">
                                     <span>Email</span>
                                     <input type="email" value={user.email || ""} autoComplete="email" disabled />
                                     <small>Email can't be changed here.</small>
