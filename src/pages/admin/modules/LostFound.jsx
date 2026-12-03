@@ -1929,6 +1929,7 @@ if (showReportForm && canSubmitReport) {
                         requiredMessage="Pick the date you found the pet."
                     />
                 </div>
+                
             </>
         )}
 
