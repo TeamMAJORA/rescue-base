@@ -2580,9 +2580,11 @@
     text-overflow: ellipsis;
 }
 
+/* Where on one line, when lost/found on the next, so the place is not cut off by the date */
 .lf-card-meta {
     display: flex;
-    gap: 12px;
+    flex-direction: column;
+    gap: 3px;
     min-width: 0;
     overflow: hidden;
     color: var(--brown-muted);
@@ -2599,12 +2601,23 @@
     text-overflow: ellipsis;
 }
 
-.lf-card-meta span:first-child {
-    flex-shrink: 1;
+.lf-card-meta b {
+    margin-left: 3px;
+    color: var(--brown);
+    font-weight: 700;
 }
 
-.lf-card-meta span:last-child {
-    flex-shrink: 0;
+/* When the report was uploaded */
+.lf-card-reported {
+    display: block;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+    overflow: hidden;
+    color: var(--brown-muted);
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .lf-card-meta img {
@@ -2698,11 +2711,55 @@
 /* Report steps: "Lost / Found" and the date side by side, then the place and map */
 .lfr2-what {
     display: grid;
-    grid-template-columns: max-content minmax(220px, 280px);
+    grid-template-columns: max-content minmax(380px, 540px);
     justify-content: start;
     align-items: end;
     gap: 24px;
     margin-bottom: 12px;
+}
+
+/* Date (required) and time (optional) side by side, also on phones */
+.lfr2-when {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.optional-mark {
+    color: var(--brown-muted);
+    font-weight: 500;
+}
+
+.live-timefield {
+    position: relative;
+}
+
+/* "Now" sits inside the field while the time follows the clock */
+.live-timefield-now {
+    position: absolute;
+    top: 12px;
+    right: 34px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 800;
+    pointer-events: none;
+}
+
+.live-timefield-reset {
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--orange-dark);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 .lfr2-what .lfr2-seg {
@@ -2740,6 +2797,13 @@
 @media (max-width: 640px) {
     .lfr2-what {
         grid-template-columns: 1fr;
+    }
+
+    /* Narrow field: the tag goes under it so it never covers AM/PM */
+    .live-timefield-now {
+        position: static;
+        display: inline-block;
+        margin-top: 6px;
     }
 }
 
