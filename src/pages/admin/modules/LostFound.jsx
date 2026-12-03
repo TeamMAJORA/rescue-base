@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { DateField, startOfToday} from "../../../components/system/MonthCalendar";
 import PetTypeIcon from "../../../components/system/PetTypeIcon";
 import { askConfirm } from "../../../utils/dialogs";
-import { formatDate, formatDateTime } from "../../../utils/formatDate";
+import { formatDate, formatDateTime, toDayValue } from "../../../utils/formatDate";
+import LiveTimeField from "../../../components/system/LiveTimeField";
 import LoadingState from "../../../components/system/LoadingState";
 import Icon from "../../../components/system/Icon";
 import NumberInput from "../../../components/system/NumberInput";
@@ -50,6 +51,14 @@ const EMPTY_REPORT = {
     lat: "",
     lng: "",
 };
+
+// "14:30" -> "2:30 PM"
+function formatTimeValue(time) {
+    if (!time) return "";
+    const [hours, minutes] = time.split(":").map(Number);
+    const period = hours >= 12 ? "PM" : "AM";
+    return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
+}
 
 function storedUserEmail() {
     try {
@@ -117,6 +126,11 @@ export default function LostFoundPage({ openReportId, onOpenReportHandled }) {
     const [claimMode, setClaimMode] = useState("ownership");
     const [foundLocation, setFoundLocation] = useState("");
     const [foundDate, setFoundDate] = useState("");
+    const [foundTime, setFoundTime] = useState("");
+    const [isFoundTimeLive, setIsFoundTimeLive] = useState(true);
+    // Time lost/found on the report form: optional, follows the clock until picked (not part of the draft)
+    const [timeLostOrFound, setTimeLostOrFound] = useState("");
+    const [isTimeLostOrFoundLive, setIsTimeLostOrFoundLive] = useState(true);
     const [claimText, setClaimText] = useState("");
     const [claimContactNumber, setClaimContactNumber] = useState("");
     const [claimProofPhotoUrl, setClaimProofPhotoUrl] = useState("");
@@ -165,6 +179,8 @@ export default function LostFoundPage({ openReportId, onOpenReportHandled }) {
 
     function discardReportDraft() {
         setReportForm(EMPTY_REPORT);
+        setTimeLostOrFound("");
+        setIsTimeLostOrFoundLive(true);
         clearReportDraft();
         setPhotoError("");
         goToReportStep(0);
@@ -379,6 +395,7 @@ export default function LostFoundPage({ openReportId, onOpenReportHandled }) {
                           ].filter(Boolean).join(" · "),
                           location: location.trim(),
                           dateReported,
+                          timeLostOrFound,
                           photoUrl: photoUrl.trim(),
                           contactNumber,
                           latitude: lat || undefined,
@@ -402,6 +419,8 @@ export default function LostFoundPage({ openReportId, onOpenReportHandled }) {
             );
 
             setReportForm(EMPTY_REPORT);
+            setTimeLostOrFound("");
+            setIsTimeLostOrFoundLive(true);
             clearReportDraft();
             setReportStep(0);
             setPhotoError("");
@@ -499,7 +518,7 @@ async function uploadClaimProofPhoto(file) {
                     claimNotes: claimText.trim(),
                     claimContactNumber,
                     claimProofPhotoUrl,
-                    ...(claimMode === "found" ? { foundLocation: foundLocation.trim(), foundDate } : {}),
+                    ...(claimMode === "found" ? { foundLocation: foundLocation.trim(), foundDate, foundTime } : {}),
                 }),
             }
         );
@@ -786,7 +805,8 @@ const visibleReports = reports
         )
     )
     .sort((a, b) => {
-        const diff = new Date(b.dateReported || b.createdAt) - new Date(a.dateReported || a.createdAt);
+        // Newest = most recently reported (uploaded), not the day the pet went missing
+        const diff = new Date(b.createdAt || b.dateReported) - new Date(a.createdAt || a.dateReported);
         return sortBy === "newest" ? diff : -diff;
     });
 // Possible-match count per report id (staff: from the matches list; users: from their suggestions)
@@ -825,14 +845,23 @@ function getCardFlag(report, details) {
     return null;
 }
 
-function timeAgo(value) {
-    if (!value) return "No date";
-    const date = new Date(value);
-    const days = Math.floor((pageOpenedAt - date.getTime()) / 86400000);
-    if (days <= 0) return "Today";
-    if (days === 1) return "1 day ago";
-    if (days < 7) return `${days} days ago`;
-    return formatDate(date, { withYear: false });
+// When it was lost or found: "Today · 2:30 PM" (the time only when one was given)
+function whenLostOrFound(report) {
+    if (!report.dateReported) return "—";
+    const day = toDayValue(report.dateReported);
+    const yesterday = toDayValue(new Date(pageOpenedAt - 86400000));
+    const dayText = day === toDayValue(pageOpenedAt) ? "Today" : day === yesterday ? "Yesterday" : formatDate(report.dateReported, { withYear: false });
+    return [dayText, formatTimeValue(report.timeLostOrFound)].filter(Boolean).join(" · ");
+}
+
+// When the report was uploaded: "25 min ago" for the first day, then "Nov 17, 3:05 PM"
+function reportedWhen(value) {
+    if (!value) return "—";
+    const minutes = Math.floor((pageOpenedAt - new Date(value).getTime()) / 60000);
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
+    return `${formatDate(value, { withYear: false })}, ${formatTime(value)}`;
 }
 
 // Shared by the grid and list views
@@ -889,6 +918,8 @@ function openReportDetails(report, claimType = null) {
     setClaimError("");
     setFoundLocation("");
     setFoundDate("");
+    setFoundTime("");
+    setIsFoundTimeLive(true);
     if (report.newClaimCount > 0) markClaimsSeen(report._id);
 }
 
@@ -935,19 +966,34 @@ if (showReportForm && canSubmitReport) {
                             </button>
                         </div>
 
-                        <div className="lfr2-field">
-                            <span>
-                                {isLost ? "Date lost" : "Date found"} <span className="required-mark">*</span>
-                            </span>
-                            <DateField
-                                value={dateReported}
-                                onChange={(day) => updateReport("dateReported", day)}
-                                minDate={earliestReportDay()}
-                                maxDate={startOfToday()}
-                                ariaLabel={isLost ? "Date lost" : "Date found"}
-                                required
-                                requiredMessage={`Pick the date the pet was ${isLost ? "lost" : "found"}.`}
-                            />
+                        <div className="lfr2-when">
+                            <div className="lfr2-field">
+                                <span>
+                                    {isLost ? "Date lost" : "Date found"} <span className="required-mark">*</span>
+                                </span>
+                                <DateField
+                                    value={dateReported}
+                                    onChange={(day) => updateReport("dateReported", day)}
+                                    minDate={earliestReportDay()}
+                                    maxDate={startOfToday()}
+                                    ariaLabel={isLost ? "Date lost" : "Date found"}
+                                    required
+                                    requiredMessage={`Pick the date the pet was ${isLost ? "lost" : "found"}.`}
+                                />
+                            </div>
+                            <div className="lfr2-field">
+                                <span>
+                                    {isLost ? "Time lost" : "Time found"} <span className="optional-mark">(optional)</span>
+                                </span>
+                                <LiveTimeField
+                                    day={dateReported}
+                                    value={timeLostOrFound}
+                                    onChange={setTimeLostOrFound}
+                                    isLive={isTimeLostOrFoundLive}
+                                    onLiveChange={setIsTimeLostOrFoundLive}
+                                    ariaLabel={isLost ? "Time lost" : "Time found"}
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -1404,9 +1450,11 @@ if (showReportForm && canSubmitReport) {
                                             </span>
                                             <span>
                                                 <img src="/icons/Clock.svg" alt="" aria-hidden="true" />
-                                                {timeAgo(report.dateReported || report.createdAt)}
+                                                {report.reportType === "lost" ? "Lost " : "Found "}
+                                                <b>{whenLostOrFound(report)}</b>
                                             </span>
                                         </div>
+                                        <small className="lf-card-reported">Reported {reportedWhen(report.createdAt)}</small>
                                         {cardFlag && <span className={`lf-card-flag is-${cardFlag.tone}`}>{cardFlag.text}</span>}
                                     </div>
 
@@ -1631,6 +1679,16 @@ if (showReportForm && canSubmitReport) {
                                     : "—"}
                             </dd>
                         </div>
+                        {r.timeLostOrFound && (
+                            <div>
+                                <dt>{r.reportType === "lost" ? "Time lost" : "Time found"}</dt>
+                                <dd>{formatTimeValue(r.timeLostOrFound)}</dd>
+                            </div>
+                        )}
+                        <div>
+                            <dt>Reported</dt>
+                            <dd>{formatDateTime(r.createdAt)}</dd>
+                        </div>
                         <div>
                             <dt>Status</dt>
                             <dd className="lf-cap">{r.status}</dd>
@@ -1810,7 +1868,10 @@ if (showReportForm && canSubmitReport) {
                                         </div>
                                         <div>
                                             <dt>Date found</dt>
-                                            <dd>{formatDay(claim.foundDate)}</dd>
+                                            <dd>
+                                                {formatDay(claim.foundDate)}
+                                                {claim.foundTime && ` · ${formatTimeValue(claim.foundTime)}`}
+                                            </dd>
                                         </div>
                                     </>
                                 )}
@@ -1913,22 +1974,37 @@ if (showReportForm && canSubmitReport) {
                         required
                     />
                 </label>
-                <div className="lfr2-field">
-                    <span>Date found <span className="required-mark">*</span></span>
-                    <DateField
-                        value={foundDate}
-                        onChange={(day) => {
-                            setFoundDate(day);
-                            setClaimError("");
-                        }}
-                        minDate={earliestReportDay()}
-                        maxDate={startOfToday()}
-                        ariaLabel="Date found"
-                        floating={false}
-                        required
-                        requiredMessage="Pick the date you found the pet."
-                    />
+                <div className="lfr2-when">
+                    <div className="lfr2-field">
+                        <span>Date found <span className="required-mark">*</span></span>
+                        <DateField
+                            value={foundDate}
+                            onChange={(day) => {
+                                setFoundDate(day);
+                                setClaimError("");
+                            }}
+                            minDate={earliestReportDay()}
+                            maxDate={startOfToday()}
+                            ariaLabel="Date found"
+                            floating={false}
+                            required
+                            requiredMessage="Pick the date you found the pet."
+                        />
+                    </div>
+                    <div className="lfr2-field">
+                        <span>Time found <span className="optional-mark">(optional)</span></span>
+                        <LiveTimeField
+                            day={foundDate}
+                            value={foundTime}
+                            onChange={setFoundTime}
+                            isLive={isFoundTimeLive}
+                            onLiveChange={setIsFoundTimeLive}
+                            ariaLabel="Time found"
+                            floating={false}
+                        />
+                    </div>
                 </div>
+                
             </>
         )}
 
