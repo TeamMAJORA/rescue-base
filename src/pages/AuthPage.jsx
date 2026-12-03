@@ -333,25 +333,18 @@ export default function AuthPage({ mode = "login", setPage }) {
                 })
                 : await postJson("/api/auth/email/login", { login: tidyEmail, password });
 
-            if (!ok) {
-                if (data.needsVerification && data.email) {
-                    openCodeStep("signup", data.email);
-                    return;
-                }
-                throw new Error(data.message || "Authentication failed.");
-            }
+            if (!ok) throw new Error(data.message || "Authentication failed.");
 
-            // Sign-up, or a log in with an email that had no account (the server just made one)
-            if (isSignup || data.accountCreated) {
-                openCodeStep("signup", data.email || tidyEmail);
+            // Trusted device: signed in straight away
+            if (data.token) {
+                redirectByRole(data.user, data.token);
                 return;
             }
-            if (data.requiresOtp) {
-                googleLoginRef.current = null;
-                openCodeStep("login", data.email || tidyEmail);
-                return;
-            }
-            redirectByRole(data.user, data.token);
+            // The server says which code it emailed. A new or unconfirmed account gets the sign-up code;
+            // an existing one (even from the sign-up form) gets the log-in code.
+            const isNewAccount = data.accountCreated || (isSignup && !data.requiresOtp);
+            googleLoginRef.current = null;
+            openCodeStep(isNewAccount ? "signup" : "login", data.email || tidyEmail);
         } catch (error) {
             console.error("Email auth error:", error);
             setFormError(error.message || "Authentication failed.");
@@ -680,7 +673,7 @@ export default function AuthPage({ mode = "login", setPage }) {
                     <button className="auth-submit" type="submit" disabled={loading}>
                         {loading
                             ? (isSignup ? "Creating account…" : "Logging in…")
-                            : (isSignup ? "Create account" : "Log in")}
+                            : (isSignup ? "Create account" : "Continue")}
                     </button>
                 </form>
 
