@@ -170,7 +170,7 @@ export default function IntakeForecast() {
             if (!response.ok) {
                 throw new Error(
                     data?.message ||
-                    `Could not load the forecast (HTTP ${response.status}).`
+                    "Could not load the forecast. Try again in a moment."
                 );
             }
 

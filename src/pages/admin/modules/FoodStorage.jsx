@@ -39,7 +39,7 @@ async function apiRequest(path = "", options = {}) {
 
     if (!response.ok || data.success === false) {
         throw new Error(
-            data.message || `Request failed (${response.status}).`
+            data.message || "Something went wrong. Try again in a moment."
         );
     }
 

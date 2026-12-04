@@ -380,7 +380,7 @@ export default function VolunteerDashboard({ setPage }) {
                     <h2>Your account has been deactivated</h2>
                     <p>An admin turned off this account, so you've been signed out.</p>
                     <p className="ao-signed-out-note">
-                        Think this is a mistake? Please contact the shelter staff.
+                        Think this is a mistake? Contact rescuebaseteam@gmail.com.
                     </p>
                     <button type="button" onClick={() => signOut("home")}>
                         Back to home
