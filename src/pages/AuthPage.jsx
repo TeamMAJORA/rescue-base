@@ -274,7 +274,6 @@ export default function AuthPage({ mode = "login", setPage }) {
         });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message || "Authentication failed.");
-        notifySuccess("Google authentication successful.");
         if (data.requiresOtp) {
             googleLoginRef.current = { firebaseUser, endpoint };
             openCodeStep("login", data.email || firebaseUser.email || "");
@@ -291,7 +290,6 @@ export default function AuthPage({ mode = "login", setPage }) {
             const result = await signInWithPopup(auth, googleProvider);
             const endpoint = API + (isSignup ? "/api/auth/google/signup" : "/api/auth/google/login");
             await finishGoogleLogin(result.user, endpoint);
-            notifySuccess("Google authentication successful.");
         } catch (error) {
             console.error("Google auth error:", error);
             notifyError(friendlyAuthError(error));
