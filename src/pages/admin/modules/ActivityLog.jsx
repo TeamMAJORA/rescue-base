@@ -38,7 +38,7 @@ async function fetchJson(url) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok || data.success === false) {
-        throw new Error(data.message || `Request failed (${response.status}).`);
+        throw new Error(data.message || "Something went wrong. Try again in a moment.");
     }
     return data;
 }

@@ -59,7 +59,7 @@ function friendlyAuthError(error) {
         "auth/wrong-password": "That password didn't work. Check it and try again.",
         "auth/email-already-in-use": "An account already exists with that email.",
         "auth/weak-password": `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`,
-        "auth/account-disabled": "That account is disabled. Contact support for help.",
+        "auth/account-disabled": "That account is disabled. Contact rescuebaseteam@gmail.com for help.",
         "auth/invalid-verification-code": "That code didn't work. Check it and try again.",
         "auth/invalid-verification-id": "That verification ID didn't work. Check it and try again.",
     };
@@ -67,8 +67,8 @@ function friendlyAuthError(error) {
 }
 
 function disabledAccountError(message = "") {
-    if (/disabled/i.test(message)) return "That account is disabled. Contact support for help.";
-    if (/operation not allowed/i.test(message)) return "That sign-in method is not enabled. Contact support for help.";
+    if (/disabled/i.test(message)) return "That account is disabled. Contact rescuebaseteam@gmail.com for help.";
+    if (/operation not allowed/i.test(message)) return "That sign-in method is not turned on. Contact rescuebaseteam@gmail.com for help.";
     return "";
 }
 
@@ -78,7 +78,7 @@ function friendlyCodeError(message = "") {
     if (triesLeft) return `That code didn't work. ${triesLeft}.`;
     if (/expire/i.test(message)) return "That code has expired. Resend a new one.";
     if (/disabled/i.test(message)) return "That account is disabled.";
-    if (/operation not allowed/i.test(message)) return "That sign-in method is not enabled. Contact support for help.";
+    if (/operation not allowed/i.test(message)) return "That sign-in method is not turned on. Contact rescuebaseteam@gmail.com for help.";
     return "That code didn't work. Check it and try again.";
 }
 
@@ -274,7 +274,6 @@ export default function AuthPage({ mode = "login", setPage }) {
         });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message || "Authentication failed.");
-        notifySuccess("Google authentication successful.");
         if (data.requiresOtp) {
             googleLoginRef.current = { firebaseUser, endpoint };
             openCodeStep("login", data.email || firebaseUser.email || "");
@@ -291,7 +290,6 @@ export default function AuthPage({ mode = "login", setPage }) {
             const result = await signInWithPopup(auth, googleProvider);
             const endpoint = API + (isSignup ? "/api/auth/google/signup" : "/api/auth/google/login");
             await finishGoogleLogin(result.user, endpoint);
-            notifySuccess("Google authentication successful.");
         } catch (error) {
             console.error("Google auth error:", error);
             notifyError(friendlyAuthError(error));
