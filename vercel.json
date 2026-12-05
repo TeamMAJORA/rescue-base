@@ -1,5 +1,6 @@
 {
     "rewrites": [
+        { "source": "/api/:path*", "destination": "https://twitch-plural-conducive.ngrok-free.dev/rescuebase/be/api/:path*" },
         { "source": "/(.*)", "destination": "/index.html" }
     ]
 }
