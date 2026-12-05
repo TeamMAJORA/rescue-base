@@ -88,6 +88,14 @@ const GM_ICONS = {
 const PLACE_LABEL = { shelter: "Shelter", clinic: "Vet clinic", pound: "City pound" };
 
 const isClinic = (place) => place?.category === "clinic";
+const placeCategoryOf = (place) => place?.category || "shelter";
+// Shelters tab filter; a type with no places gets no chip
+const PLACE_FILTERS = [
+    ["all", "All"],
+    ["shelter", "Shelters"],
+    ["clinic", "Vet clinics"],
+    ["pound", "City pounds"],
+];
 const placeIcon = (place) => (isClinic(place) ? GM_ICONS.clinic : GM_ICONS.shelter);
 const placePinSrc = (place) => (isClinic(place) ? "/gis/clinic-pin.svg" : "/gis/shelter-pin.svg");
 
@@ -364,6 +372,7 @@ export default function GISMapping({ onOpenLostFound }) {
     const [isHotspotFilterSheetOpen, setIsHotspotFilterSheetOpen] = useState(false);
     const gmChangedFilterCount = (gmStatus !== "open") + (gmType !== "all") + !gmSpecies.dog + !gmSpecies.cat;
     const [gmShowRescued, setGmShowRescued] = useState(false);
+    const [placeFilter, setPlaceFilter] = useState("all");
     const [gmAnimals, setGmAnimals] = useState([]);
     const [gmMyLoc, setGmMyLoc] = useState(null);
     const [gmFocus, setGmFocus] = useState(null);
@@ -2113,6 +2122,28 @@ export default function GISMapping({ onOpenLostFound }) {
                                         </>
                                     )}
 
+                                    {gmTab === "shelters" && shelters.length > 0 && (
+                                        <div className="gm-chips gm-place-filter" role="group" aria-label="Place type">
+                                            {PLACE_FILTERS.map(([value, label]) => {
+                                                const count = value === "all"
+                                                    ? shelters.length
+                                                    : shelters.filter((shelter) => placeCategoryOf(shelter) === value).length;
+                                                if (!count) return null;
+                                                return (
+                                                    <button
+                                                        key={value}
+                                                        type="button"
+                                                        className={placeFilter === value ? "is-active" : ""}
+                                                        aria-pressed={placeFilter === value}
+                                                        onClick={() => setPlaceFilter(value)}
+                                                    >
+                                                        {label} <span className="gm-chip-count">{count}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
                                     {gmTab === "shelters" && (
                                         <div className="gm-list">
                                             {shelterError && <div className="admin-gis-error">{shelterError}</div>}
@@ -2122,7 +2153,9 @@ export default function GISMapping({ onOpenLostFound }) {
                                             ) : shelters.length === 0 ? (
                                                 <p className="gm-empty">No shelters yet. Use Add shelter to place one.</p>
                                             ) : (
-                                                shelters.map((shelter) => (
+                                                shelters
+                                                    .filter((shelter) => placeFilter === "all" || placeCategoryOf(shelter) === placeFilter)
+                                                    .map((shelter) => (
                                                     <article className="gm-row" key={shelter._id}>
                                                         <img src={placePinSrc(shelter)} alt="" className="gm-row-icon" />
                                                         <button

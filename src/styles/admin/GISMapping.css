@@ -1648,3 +1648,16 @@
         cursor: pointer;
     }
 }
+
+/* Shelters tab: All / Shelters / Vet clinics / City pounds */
+.gm-place-filter {
+    flex-wrap: wrap;
+    margin: 4px 0 8px;
+}
+
+.gm-chip-count {
+    margin-left: 2px;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0.75;
+}
