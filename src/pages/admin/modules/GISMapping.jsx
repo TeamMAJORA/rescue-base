@@ -88,6 +88,14 @@ const GM_ICONS = {
 const PLACE_LABEL = { shelter: "Shelter", clinic: "Vet clinic", pound: "City pound" };
 
 const isClinic = (place) => place?.category === "clinic";
+const placeCategoryOf = (place) => place?.category || "shelter";
+// Shelters tab filter; a type with no places gets no chip
+const PLACE_FILTERS = [
+    ["all", "All"],
+    ["shelter", "Shelters"],
+    ["clinic", "Vet clinics"],
+    ["pound", "City pounds"],
+];
 const placeIcon = (place) => (isClinic(place) ? GM_ICONS.clinic : GM_ICONS.shelter);
 const placePinSrc = (place) => (isClinic(place) ? "/gis/clinic-pin.svg" : "/gis/shelter-pin.svg");
 
@@ -364,6 +372,7 @@ export default function GISMapping({ onOpenLostFound }) {
     const [isHotspotFilterSheetOpen, setIsHotspotFilterSheetOpen] = useState(false);
     const gmChangedFilterCount = (gmStatus !== "open") + (gmType !== "all") + !gmSpecies.dog + !gmSpecies.cat;
     const [gmShowRescued, setGmShowRescued] = useState(false);
+    const [placeFilter, setPlaceFilter] = useState("all");
     const [gmAnimals, setGmAnimals] = useState([]);
     const [gmMyLoc, setGmMyLoc] = useState(null);
     const [gmFocus, setGmFocus] = useState(null);
@@ -864,7 +873,7 @@ export default function GISMapping({ onOpenLostFound }) {
 
             await readResponse(response, "Failed to resolve GIS location.");
 
-            setSuccess("GIS location resolved successfully.");
+            setSuccess("Marked as rescued. It no longer shows on the public map.");
             await loadLocations(userRole);
             await loadHotspots();
         } catch (err) {
@@ -1623,7 +1632,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                 {location.locationName ? ` · ${location.locationName}` : ""}
                                             </strong>
                                             <br />
-                                            {location.status === "open" ? "Open" : "Resolved"} · {timeAgo(location.createdAt)}
+                                            {location.status === "open" ? "Open" : "Rescued"} · {timeAgo(location.createdAt)}
                                             {location.description && (<><br />{location.description}</>)}
                                             {isLostFoundPin(location) ? (
                                                 <>
@@ -1870,7 +1879,7 @@ export default function GISMapping({ onOpenLostFound }) {
                             <div><img src="/gis/stray-marker.svg" alt="" /> Stray</div>
                             <div><img src="/gis/lost-pet-marker.svg" alt="" /> Lost pet</div>
                             <div><img src="/gis/found-pet-marker.svg" alt="" /> Found pet</div>
-                            <div><img src="/gis/stray-marker-resolved.svg" alt="" /> Resolved</div>
+                            <div><img src="/gis/stray-marker-resolved.svg" alt="" /> Rescued</div>
                             {gmShowRescued && <div><span className="gm-diamond" /> Rescued from</div>}
                             <div><span className="gm-hot-dot" /> Hotspot (500 m)</div>
                         </div>
@@ -1928,7 +1937,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                     <span>Status</span>
                                                     <select value={gmStatus} onChange={(e) => setGmStatus(e.target.value)}>
                                                         <option value="open">Open</option>
-                                                        <option value="resolved">Resolved</option>
+                                                        <option value="resolved">Rescued</option>
                                                         <option value="all">All</option>
                                                     </select>
                                                 </label>
@@ -2000,10 +2009,10 @@ export default function GISMapping({ onOpenLostFound }) {
                                                                         {location.status === "open" ? (
                                                                             !canManage ? null :
                                                                             <button type="button" className="gm-mini" onClick={() => handleResolveLocation(location._id)}>
-                                                                                Resolve
+                                                                                Mark rescued
                                                                             </button>
                                                                         ) : (
-                                                                            <span className="gm-mini is-done">Resolved</span>
+                                                                            <span className="gm-mini is-done">Rescued</span>
                                                                         )}
                                                                         {canManage && renderRowMenu(location, [
                                                                             { label: "Edit", onSelect: () => gmEditReport(location) },
@@ -2113,6 +2122,28 @@ export default function GISMapping({ onOpenLostFound }) {
                                         </>
                                     )}
 
+                                    {gmTab === "shelters" && shelters.length > 0 && (
+                                        <div className="gm-chips gm-place-filter" role="group" aria-label="Place type">
+                                            {PLACE_FILTERS.map(([value, label]) => {
+                                                const count = value === "all"
+                                                    ? shelters.length
+                                                    : shelters.filter((shelter) => placeCategoryOf(shelter) === value).length;
+                                                if (!count) return null;
+                                                return (
+                                                    <button
+                                                        key={value}
+                                                        type="button"
+                                                        className={placeFilter === value ? "is-active" : ""}
+                                                        aria-pressed={placeFilter === value}
+                                                        onClick={() => setPlaceFilter(value)}
+                                                    >
+                                                        {label} <span className="gm-chip-count">{count}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
                                     {gmTab === "shelters" && (
                                         <div className="gm-list">
                                             {shelterError && <div className="admin-gis-error">{shelterError}</div>}
@@ -2122,7 +2153,9 @@ export default function GISMapping({ onOpenLostFound }) {
                                             ) : shelters.length === 0 ? (
                                                 <p className="gm-empty">No shelters yet. Use Add shelter to place one.</p>
                                             ) : (
-                                                shelters.map((shelter) => (
+                                                shelters
+                                                    .filter((shelter) => placeFilter === "all" || placeCategoryOf(shelter) === placeFilter)
+                                                    .map((shelter) => (
                                                     <article className="gm-row" key={shelter._id}>
                                                         <img src={placePinSrc(shelter)} alt="" className="gm-row-icon" />
                                                         <button
@@ -2600,7 +2633,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                     }
                                 >
                                     <option value="open">Open</option>
-                                    <option value="resolved">Resolved</option>
+                                    <option value="resolved">Rescued</option>
                                 </select>
                             </label>
                         )}
@@ -2841,7 +2874,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                         )
                                                     }
                                                 >
-                                                    Resolve
+                                                    Mark rescued
                                                 </button>
                                             )}
 
