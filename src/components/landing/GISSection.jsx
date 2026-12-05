@@ -27,15 +27,6 @@ const TIME_FILTERS = [
 
 const REPORT_ACTIONS = ["Report a lost pet", "Report a found pet", "Report a stray"];
 
-// "Showing 12 animal reports · 1 shelter · 3 clinics" (only the kinds that are switched on)
-function mapSummary(counts, types) {
-    const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-    const parts = [`Showing ${plural(counts.shownReports, "animal report")}`];
-    if (types.includes("shelter") && counts.shelter) parts.push(plural(counts.shelter, "shelter"));
-    if (types.includes("clinic") && counts.clinic) parts.push(plural(counts.clinic, "clinic"));
-    return parts.join(" · ");
-}
-
 export default function GISSection({ onSignup }) {
     const sectionRef = useRef(null);
     const [isNearScreen, setIsNearScreen] = useState(false);
@@ -66,6 +57,19 @@ export default function GISSection({ onSignup }) {
         return () => observer.disconnect();
     }, []);
 
+    // Shown on the map right now; 0 means the filters hide everything
+    const shownPlaces = counts
+        ? (types.includes("shelter") ? counts.shelter : 0) + (types.includes("clinic") ? counts.clinic : 0)
+        : 0;
+    const isMapEmpty = counts !== null && counts.shownReports + shownPlaces === 0;
+
+    function showEverything() {
+        setTypes(TYPE_FILTERS.map((filter) => filter.key));
+        setDogs(true);
+        setCats(true);
+        setDays(null);
+    }
+
     function toggleType(key) {
         setTypes((current) =>
             current.includes(key) ? current.filter((type) => type !== key) : [...current, key]
@@ -90,7 +94,6 @@ export default function GISSection({ onSignup }) {
                     </button>
                 ))}
             </div>
-            <p className="gis-report-note">A free account is needed to send a report.</p>
 
             {isMapUnavailable ? (
                 <p className="gis-unavailable">
@@ -107,6 +110,7 @@ export default function GISSection({ onSignup }) {
                                     type="button"
                                     className={`gis-filter ${types.includes(filter.key) ? "gis-filter-active" : ""}`}
                                     aria-pressed={types.includes(filter.key)}
+                                    disabled={counts !== null && counts[filter.key] === 0}
                                     onClick={() => toggleType(filter.key)}
                                 >
                                     <img src={filter.icon} alt="" aria-hidden="true" />
@@ -163,9 +167,17 @@ export default function GISSection({ onSignup }) {
                                 />
                             </Suspense>
                         )}
+
+                        {isMapEmpty && (
+                            <div className="gis-map-empty">
+                                <div>
+                                    Nothing to show with these filters.
+                                    <button type="button" onClick={showEverything}>Show everything</button>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
-                    {counts && <p className="gis-map-summary">{mapSummary(counts, types)}</p>}
                 </>
             )}
         </section>

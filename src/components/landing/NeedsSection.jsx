@@ -95,13 +95,29 @@ function DropOffCard({ dropOff }) {
 // The shelter's own payment accounts and QR codes
 function DonateOnlineCard({ methods }) {
     const [activeId, setActiveId] = useState("");
+    const [copiedId, setCopiedId] = useState("");
     const active = methods.find((method) => method._id === activeId) || methods[0];
+
+    // One tap instead of long-pressing an 11-digit number (where typos happen)
+    async function copyNumber() {
+        try {
+            await navigator.clipboard.writeText(active.account_number);
+            setCopiedId(active._id);
+            setTimeout(() => setCopiedId(""), 2000);
+        } catch {
+            setCopiedId("");
+        }
+    }
 
     return (
         <div className="give-card donate-online-card">
             <span className="give-card-label">Prefer to give money?</span>
             <h3>Send to the shelter's official account</h3>
 
+            {/* Tabs only when there is something to switch between */}
+            {methods.length === 1 ? (
+                <span className="donate-online-method">{active.method_type}</span>
+            ) : (
             <div className="donate-online-tabs" role="tablist" aria-label="Payment method">
                 {methods.map((method) => (
                     <button
@@ -116,6 +132,7 @@ function DonateOnlineCard({ methods }) {
                     </button>
                 ))}
             </div>
+            )}
 
             <div className="donate-online-body">
                 {active.qr_image_url && (
@@ -129,6 +146,9 @@ function DonateOnlineCard({ methods }) {
                     <b>{active.account_name}</b>
                     <strong>{active.account_number}</strong>
                     <span>Scan or send to this number</span>
+                    <button type="button" className="donate-copy" onClick={copyNumber}>
+                        {copiedId === active._id ? "Copied" : "Copy number"}
+                    </button>
                 </div>
             </div>
         </div>
@@ -175,7 +195,7 @@ function SupportersWall({ thanks, onSignup }) {
     if (supporters.length === 0) {
         return (
             <div className="supporters-wall">
-                <h3>Special thanks to our supporters</h3>
+                <h3>Be the first name on our thank-you wall</h3>
                 <p className="supporters-empty">
                     When you donate, tick “Thank me by name” and you'll be thanked here once the shelter receives it.
                     <button type="button" onClick={onSignup}>Donate and be thanked here →</button>
@@ -267,10 +287,6 @@ export default function NeedsSection({ onSignup }) {
                             <SupplyCard key={supply._id} supply={supply} onSignup={onSignup} />
                         ))}
                     </div>
-
-                    <p className="needs-account-note">
-                        A free account lets you pledge an item so the shelter knows it's coming.
-                    </p>
 
                     {totalSupplies > CARDS_SHOWN_ON_PHONE && (
                         <button

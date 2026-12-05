@@ -749,17 +749,6 @@
     transform: translateY(-1px);
 }
 
-.gis-report-note {
-    position: relative;
-    z-index: 4;
-    margin: 10px 0 0;
-    text-align: center;
-    font-family: "Karma", serif;
-    font-size: 13px;
-    color: var(--brown);
-    opacity: 0.8;
-}
-
 .gis-unavailable {
     position: relative;
     z-index: 4;
@@ -1128,15 +1117,6 @@
 }
 
 /* ===== Help without adopting ===== */
-.needs-account-note {
-    margin: 14px 0 0;
-    text-align: center;
-    font-family: "Karma", serif;
-    font-size: 13px;
-    color: var(--brown);
-    opacity: 0.8;
-}
-
 /* Drop-off and online cards side by side (stacked on phones) */
 .give-cards {
     width: min(880px, 100%);
@@ -1920,17 +1900,6 @@
     box-shadow: none;
 }
 
-.gis-map-summary {
-    position: relative;
-    z-index: 4;
-    width: min(1010px, 100%);
-    margin: 10px auto 0;
-    font-family: "Karma", serif;
-    font-size: 13px;
-    color: var(--brown);
-    text-align: center;
-}
-
 @media (max-width: 700px) {
     /* No wrapping here: each row must be exactly the screen width (wrapping let the time switch slide off-screen) */
     .gis-filters {
@@ -1985,4 +1954,140 @@
     .gis-section .gis-map-container {
         height: 430px;
     }
+}
+
+/* ===== Help without adopting, Dec 2026: card width, one-method label, copy button, readable small text ===== */
+/* Each card at most 420px, centred: a lone card no longer stretches into a mostly empty band */
+.give-cards {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 420px));
+    justify-content: center;
+}
+
+/* Only one payment method: a plain label instead of a tab with nothing to switch to */
+.donate-online-method {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--brown);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.donate-copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-top: 10px;
+    padding: 0 14px;
+    border: 1px solid var(--yellow);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--yellow);
+    font-family: "Karma", serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.donate-copy:hover {
+    background: rgba(255, 253, 244, 0.08);
+}
+
+/* Nothing in this section under 12px */
+.give-card-label,
+.needs-priority,
+.donate-online-tabs button,
+.donate-online-account span {
+    font-size: 12px;
+}
+
+.donate-online-account span {
+    display: block;
+}
+
+@media (max-width: 700px) {
+    .donate-copy {
+        min-height: 44px;
+    }
+}
+
+/* ===== Landing audit, Dec 2026: orange actions, lighter filters, map and subtitle clean-up ===== */
+/* Actions ("Report a lost pet", "I'll donate this") are the only orange buttons, so they stand apart
+   from the brown filters. Brown text keeps WCAG AA contrast on the orange (white would fail). */
+.app .gis-report-btn,
+.app .needs-donate {
+    background: var(--landing-orange);
+    color: var(--brown);
+}
+
+.app .gis-report-btn:hover,
+.app .needs-donate:hover {
+    filter: brightness(0.95);
+}
+
+/* A type with nothing to show: faded, dashed, not tappable */
+.gis-filter:disabled {
+    background: transparent;
+    color: var(--brown);
+    border-style: dashed;
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+}
+
+/* Filters belong to the map: close to it, further from the report buttons */
+.gis-filters {
+    margin: 36px auto 12px;
+}
+
+/* No paw prints showing through behind the map section */
+.app > .gis-section {
+    background: var(--cream);
+}
+
+/* Shown when the filters hide every pin */
+.gis-map-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 600;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    pointer-events: none;
+}
+
+.gis-map-empty > div {
+    max-width: 300px;
+    padding: 14px 18px;
+    border: 1px solid var(--brown);
+    border-radius: 14px;
+    background: var(--cream-card);
+    box-shadow: 0 6px 18px rgba(58, 18, 0, 0.15);
+    text-align: center;
+    font-family: "Karma", serif;
+    font-size: 14px;
+    color: var(--brown);
+    pointer-events: auto;
+}
+
+.gis-map-empty button {
+    display: block;
+    min-height: 40px;
+    margin: 8px auto 0;
+    padding: 0 16px;
+    border: 1px solid var(--brown);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--brown);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Section subtitles in brown, not error red (5.9:1 on cream, passes WCAG AA) */
+.app .donor-heading p,
+.app .gis-heading p {
+    color: var(--brown-soft);
 }

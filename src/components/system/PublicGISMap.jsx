@@ -8,6 +8,7 @@ import {
     Popup,
     TileLayer,
     Tooltip,
+    useMap,
 } from "react-leaflet";
 
 import L from "leaflet";
@@ -157,6 +158,23 @@ function matchesFilters(location, filters, loadedAt, { ignoreType = false } = {}
     }
 
     return true;
+}
+
+// Frames the map on what it shows instead of the whole region (refits when the filters change)
+function FitToPins({ points }) {
+    const map = useMap();
+    const pointsKey = points.map((point) => `${point.latitude},${point.longitude}`).join("|");
+
+    useEffect(() => {
+        if (points.length === 0) return;
+        map.fitBounds(
+            points.map((point) => [Number(point.latitude), Number(point.longitude)]),
+            { paddingTopLeft: [64, 40], paddingBottomRight: [30, 30], maxZoom: 15 } // left room for the zoom buttons
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pointsKey, map]);
+
+    return null;
 }
 
 async function fetchJSON(url) {
@@ -413,6 +431,8 @@ export default function PublicGISMap({
                                 attribution="&copy; OpenStreetMap contributors"
                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                             />
+
+                            <FitToPins points={[...validLocations, ...validShelters]} />
 
                             {hotspots.map((hotspot, index) => (
                                 <Circle
