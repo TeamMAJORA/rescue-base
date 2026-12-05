@@ -195,7 +195,7 @@ function SupportersWall({ thanks, onSignup }) {
     if (supporters.length === 0) {
         return (
             <div className="supporters-wall">
-                <h3>Special thanks to our supporters</h3>
+                <h3>Be the first name on our thank-you wall</h3>
                 <p className="supporters-empty">
                     When you donate, tick “Thank me by name” and you'll be thanked here once the shelter receives it.
                     <button type="button" onClick={onSignup}>Donate and be thanked here →</button>

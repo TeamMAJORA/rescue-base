@@ -57,6 +57,19 @@ export default function GISSection({ onSignup }) {
         return () => observer.disconnect();
     }, []);
 
+    // Shown on the map right now; 0 means the filters hide everything
+    const shownPlaces = counts
+        ? (types.includes("shelter") ? counts.shelter : 0) + (types.includes("clinic") ? counts.clinic : 0)
+        : 0;
+    const isMapEmpty = counts !== null && counts.shownReports + shownPlaces === 0;
+
+    function showEverything() {
+        setTypes(TYPE_FILTERS.map((filter) => filter.key));
+        setDogs(true);
+        setCats(true);
+        setDays(null);
+    }
+
     function toggleType(key) {
         setTypes((current) =>
             current.includes(key) ? current.filter((type) => type !== key) : [...current, key]
@@ -97,6 +110,7 @@ export default function GISSection({ onSignup }) {
                                     type="button"
                                     className={`gis-filter ${types.includes(filter.key) ? "gis-filter-active" : ""}`}
                                     aria-pressed={types.includes(filter.key)}
+                                    disabled={counts !== null && counts[filter.key] === 0}
                                     onClick={() => toggleType(filter.key)}
                                 >
                                     <img src={filter.icon} alt="" aria-hidden="true" />
@@ -152,6 +166,15 @@ export default function GISSection({ onSignup }) {
                                     onUnavailable={() => setIsMapUnavailable(true)}
                                 />
                             </Suspense>
+                        )}
+
+                        {isMapEmpty && (
+                            <div className="gis-map-empty">
+                                <div>
+                                    Nothing to show with these filters.
+                                    <button type="button" onClick={showEverything}>Show everything</button>
+                                </div>
+                            </div>
                         )}
                     </div>
 
