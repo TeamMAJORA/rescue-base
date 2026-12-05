@@ -11,7 +11,9 @@ import {
 } from "react-leaflet";
 
 import L from "leaflet";
+import MarkerClusterGroup from "react-leaflet-cluster";
 import "leaflet/dist/leaflet.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
 import "../../styles/components/PublicGIS.css";
 
 import assets from "../../data/assets.json";
@@ -40,6 +42,17 @@ const shelterIcon = createMarkerIcon(
     "/gis/shelter-pin.svg",
     "public-gis-shelter-marker"
 );
+
+// Pins close together merge into one numbered circle; tapping it zooms in
+function createClusterIcon(cluster) {
+    const count = cluster.getChildCount();
+    const size = count < 10 ? 40 : count < 100 ? 46 : 52;
+    return L.divIcon({
+        className: "public-gis-cluster",
+        html: `<span>${count}</span>`,
+        iconSize: [size, size],
+    });
+}
 
 const clinicIcon = createMarkerIcon(
     "/gis/clinic-pin.svg",
@@ -119,10 +132,16 @@ function findHotspots(strayReports) {
     return hotspots;
 }
 
-// Which reports pass the landing filters (no filters = show everything)
-function matchesFilters(location, filters, loadedAt) {
+// Clinics and shelters share one list; each has its own filter and pin
+function placeGroupOf(shelter) {
+    return shelter.category === "clinic" ? "clinic" : "shelter";
+}
+
+// Which reports pass the landing filters (no filters = show everything).
+// ignoreType: used for the counts on the filter chips, which show even when a type is off.
+function matchesFilters(location, filters, loadedAt, { ignoreType = false } = {}) {
     if (!filters) return true;
-    if (!filters.types.includes(reportGroupOf(location))) return false;
+    if (!ignoreType && !filters.types.includes(reportGroupOf(location))) return false;
 
     const species = String(location.species || "").toLowerCase();
     const bothSpecies = filters.dogs && filters.cats;
@@ -156,6 +175,7 @@ async function fetchJSON(url) {
 export default function PublicGISMap({
     landingMode = false,
     filters = null,
+    onCounts = null,
     onUnavailable = null,
 }) {
     const [locations, setLocations] = useState([]);
@@ -228,12 +248,31 @@ export default function PublicGISMap({
         (location) => hasValidCoordinates(location) && matchesFilters(location, filters, loadedAt)
     );
 
-    const validShelters = shelters.filter(
-        (shelter) =>
-            shelter.status === "active" &&
-            hasValidCoordinates(shelter) &&
-            (!filters || filters.types.includes("shelter"))
+    const activePlaces = shelters.filter(
+        (shelter) => shelter.status === "active" && hasValidCoordinates(shelter)
     );
+
+    const validShelters = activePlaces.filter(
+        (shelter) => !filters || filters.types.includes(placeGroupOf(shelter))
+    );
+
+    // Tell the landing page how many of each kind there are, for the chip counts.
+    // Keyed on the filter values, not the filters object, which is new on every render.
+    const filterKey = filters ? `${filters.types.join(",")}|${filters.dogs}|${filters.cats}|${filters.days}` : "";
+    useEffect(() => {
+        if (!onCounts || loading) return;
+        const counts = { stray: 0, lost: 0, found: 0, shelter: 0, clinic: 0, shownReports: 0 };
+        locations.forEach((location) => {
+            if (!hasValidCoordinates(location)) return;
+            if (matchesFilters(location, filters, loadedAt, { ignoreType: true })) counts[reportGroupOf(location)] += 1;
+            if (matchesFilters(location, filters, loadedAt)) counts.shownReports += 1;
+        });
+        activePlaces.forEach((place) => {
+            counts[placeGroupOf(place)] += 1;
+        });
+        onCounts(counts);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loading, locations, shelters, loadedAt, filterKey, onCounts]);
 
     const hotspots = findHotspots(
         validLocations.filter((location) => reportGroupOf(location) === "stray")
@@ -332,6 +371,14 @@ export default function PublicGISMap({
                                 />
                                 Shelters
                             </span>
+
+                            <span>
+                                <img
+                                    src="/gis/clinic-pin.svg"
+                                    alt=""
+                                />
+                                Clinics
+                            </span>
                         </div>
                     </div>
                 </>
@@ -380,6 +427,12 @@ export default function PublicGISMap({
                                 </Circle>
                             ))}
 
+                            <MarkerClusterGroup
+                                chunkedLoading
+                                maxClusterRadius={45}
+                                showCoverageOnHover={false}
+                                iconCreateFunction={createClusterIcon}
+                            >
                             {validLocations.map((location) => (
                                 <Marker
                                     key={`report-${location._id}`}
@@ -455,10 +508,11 @@ export default function PublicGISMap({
                                         )}
 
                                         <br />
-                                        <span>Active shelter</span>
+                                        <span>{placeGroupOf(shelter) === "clinic" ? "Clinic" : "Active shelter"}</span>
                                     </Popup>
                                 </Marker>
                             ))}
+                            </MarkerClusterGroup>
                         </MapContainer>
                     </div>
 

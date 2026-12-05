@@ -1894,3 +1894,95 @@
         font-size: 13px;
     }
 }
+
+/* ===== Landing map, Dec 2026: clinic filter, chip counts, controls above the map, taller phone map ===== */
+.gis-filter-count {
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0.75;
+}
+
+.gis-filter-options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Desktop: both filter rows centred under the centred heading */
+.gis-filters {
+    justify-content: center;
+}
+
+/* The time switch sits with the other controls, not on the map (it covered the map credits on phones) */
+.gis-time-toggle {
+    position: static;
+    transform: none;
+    box-shadow: none;
+}
+
+.gis-map-summary {
+    position: relative;
+    z-index: 4;
+    width: min(1010px, 100%);
+    margin: 10px auto 0;
+    font-family: "Karma", serif;
+    font-size: 13px;
+    color: var(--brown);
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    /* No wrapping here: each row must be exactly the screen width (wrapping let the time switch slide off-screen) */
+    .gis-filters {
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .gis-type-filters,
+    .gis-filter-options {
+        min-width: 0;
+    }
+
+    /* One row that scrolls sideways instead of wrapping onto three rows */
+    .gis-type-filters {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        margin: 0 -24px;
+        padding: 0 24px 4px;
+        scrollbar-width: none;
+    }
+
+    .gis-type-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .gis-type-filters .gis-filter {
+        flex: none;
+        min-width: 0;
+        padding: 0 14px 0 6px;
+    }
+
+    .gis-filter-options {
+        justify-content: space-between;
+    }
+
+    .gis-filter-options .gis-animal-filters {
+        width: auto;
+    }
+
+    .gis-filter-options .gis-animal-filters .gis-filter {
+        flex: none;
+        min-width: 72px;
+    }
+
+    .gis-time-toggle button {
+        min-width: 0;
+        padding: 0 12px;
+    }
+
+    /* The map gets most of the screen (beats the 360px rule in PublicGIS.css, which loads later) */
+    .gis-section .gis-map-container {
+        height: 430px;
+    }
+}

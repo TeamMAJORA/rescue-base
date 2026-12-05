@@ -864,7 +864,7 @@ export default function GISMapping({ onOpenLostFound }) {
 
             await readResponse(response, "Failed to resolve GIS location.");
 
-            setSuccess("GIS location resolved successfully.");
+            setSuccess("Marked as rescued. It no longer shows on the public map.");
             await loadLocations(userRole);
             await loadHotspots();
         } catch (err) {
@@ -1623,7 +1623,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                 {location.locationName ? ` · ${location.locationName}` : ""}
                                             </strong>
                                             <br />
-                                            {location.status === "open" ? "Open" : "Resolved"} · {timeAgo(location.createdAt)}
+                                            {location.status === "open" ? "Open" : "Rescued"} · {timeAgo(location.createdAt)}
                                             {location.description && (<><br />{location.description}</>)}
                                             {isLostFoundPin(location) ? (
                                                 <>
@@ -1870,7 +1870,7 @@ export default function GISMapping({ onOpenLostFound }) {
                             <div><img src="/gis/stray-marker.svg" alt="" /> Stray</div>
                             <div><img src="/gis/lost-pet-marker.svg" alt="" /> Lost pet</div>
                             <div><img src="/gis/found-pet-marker.svg" alt="" /> Found pet</div>
-                            <div><img src="/gis/stray-marker-resolved.svg" alt="" /> Resolved</div>
+                            <div><img src="/gis/stray-marker-resolved.svg" alt="" /> Rescued</div>
                             {gmShowRescued && <div><span className="gm-diamond" /> Rescued from</div>}
                             <div><span className="gm-hot-dot" /> Hotspot (500 m)</div>
                         </div>
@@ -1928,7 +1928,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                     <span>Status</span>
                                                     <select value={gmStatus} onChange={(e) => setGmStatus(e.target.value)}>
                                                         <option value="open">Open</option>
-                                                        <option value="resolved">Resolved</option>
+                                                        <option value="resolved">Rescued</option>
                                                         <option value="all">All</option>
                                                     </select>
                                                 </label>
@@ -2000,10 +2000,10 @@ export default function GISMapping({ onOpenLostFound }) {
                                                                         {location.status === "open" ? (
                                                                             !canManage ? null :
                                                                             <button type="button" className="gm-mini" onClick={() => handleResolveLocation(location._id)}>
-                                                                                Resolve
+                                                                                Mark rescued
                                                                             </button>
                                                                         ) : (
-                                                                            <span className="gm-mini is-done">Resolved</span>
+                                                                            <span className="gm-mini is-done">Rescued</span>
                                                                         )}
                                                                         {canManage && renderRowMenu(location, [
                                                                             { label: "Edit", onSelect: () => gmEditReport(location) },
@@ -2600,7 +2600,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                     }
                                 >
                                     <option value="open">Open</option>
-                                    <option value="resolved">Resolved</option>
+                                    <option value="resolved">Rescued</option>
                                 </select>
                             </label>
                         )}
@@ -2841,7 +2841,7 @@ export default function GISMapping({ onOpenLostFound }) {
                                                         )
                                                     }
                                                 >
-                                                    Resolve
+                                                    Mark rescued
                                                 </button>
                                             )}
 

@@ -367,3 +367,23 @@
         height: 360px;
     }
 }
+
+/* Grouped pins: a brown circle with how many pins it holds */
+.public-gis-cluster {
+    background: transparent;
+}
+
+.public-gis-cluster span {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--cream-card);
+    border-radius: 50%;
+    background: var(--brown);
+    color: var(--cream);
+    font-family: "Karma", serif;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(58, 18, 0, 0.35);
+}

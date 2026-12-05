@@ -14,17 +14,27 @@ function MapCodeFailedToLoad({ onUnavailable }) {
 // Report types shown on the map, with the same pin icons as the map itself
 const TYPE_FILTERS = [
     { key: "stray", label: "Strays", icon: "/gis/stray-marker.svg" },
-    { key: "lost", label: "Lost pets", icon: "/gis/lost-pet-marker.svg" },
-    { key: "found", label: "Found pets", icon: "/gis/found-pet-marker.svg" },
+    { key: "lost", label: "Lost", icon: "/gis/lost-pet-marker.svg" },
+    { key: "found", label: "Found", icon: "/gis/found-pet-marker.svg" },
     { key: "shelter", label: "Shelters", icon: "/gis/shelter-pin.svg" },
+    { key: "clinic", label: "Clinics", icon: "/gis/clinic-pin.svg" },
 ];
 
 const TIME_FILTERS = [
-    { days: 30, label: "Last 30 days" },
+    { days: 30, label: "30 days" },
     { days: null, label: "All time" },
 ];
 
 const REPORT_ACTIONS = ["Report a lost pet", "Report a found pet", "Report a stray"];
+
+// "Showing 12 animal reports · 1 shelter · 3 clinics" (only the kinds that are switched on)
+function mapSummary(counts, types) {
+    const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+    const parts = [`Showing ${plural(counts.shownReports, "animal report")}`];
+    if (types.includes("shelter") && counts.shelter) parts.push(plural(counts.shelter, "shelter"));
+    if (types.includes("clinic") && counts.clinic) parts.push(plural(counts.clinic, "clinic"));
+    return parts.join(" · ");
+}
 
 export default function GISSection({ onSignup }) {
     const sectionRef = useRef(null);
@@ -34,6 +44,8 @@ export default function GISSection({ onSignup }) {
     const [dogs, setDogs] = useState(true);
     const [cats, setCats] = useState(true);
     const [days, setDays] = useState(30);
+    // How many of each kind the map has (after the Dogs/Cats and time filters); null until it loads
+    const [counts, setCounts] = useState(null);
 
     useEffect(() => {
         const section = sectionRef.current;
@@ -87,7 +99,8 @@ export default function GISSection({ onSignup }) {
             ) : (
                 <>
                     <div className="gis-filters">
-                        <div className="gis-filter-group">
+                        {/* One row of chips; on a phone it scrolls sideways instead of wrapping */}
+                        <div className="gis-filter-group gis-type-filters" role="group" aria-label="What to show">
                             {TYPE_FILTERS.map((filter) => (
                                 <button
                                     key={filter.key}
@@ -98,11 +111,13 @@ export default function GISSection({ onSignup }) {
                                 >
                                     <img src={filter.icon} alt="" aria-hidden="true" />
                                     {filter.label}
+                                    {counts && <span className="gis-filter-count">{counts[filter.key]}</span>}
                                 </button>
                             ))}
                         </div>
 
-                        <div className="gis-filter-group gis-animal-filters">
+                        <div className="gis-filter-options">
+                        <div className="gis-filter-group gis-animal-filters" role="group" aria-label="Animals">
                             <button
                                 type="button"
                                 className={`gis-filter ${dogs ? "gis-filter-active" : ""}`}
@@ -120,20 +135,7 @@ export default function GISSection({ onSignup }) {
                                 Cats
                             </button>
                         </div>
-                    </div>
 
-                    <div className="gis-map-container">
-                        {isNearScreen && (
-                            <Suspense fallback={<div className="public-gis-message"><LoadingState label="Loading map…" inline /></div>}>
-                                <PublicGISMap
-                                    landingMode
-                                    filters={{ types, dogs, cats, days }}
-                                    onUnavailable={() => setIsMapUnavailable(true)}
-                                />
-                            </Suspense>
-                        )}
-
-                        {/* Time range sits on the map */}
                         <div className="gis-time-toggle" role="group" aria-label="Time range">
                             {TIME_FILTERS.map((filter) => (
                                 <button
@@ -147,7 +149,23 @@ export default function GISSection({ onSignup }) {
                                 </button>
                             ))}
                         </div>
+                        </div>
                     </div>
+
+                    <div className="gis-map-container">
+                        {isNearScreen && (
+                            <Suspense fallback={<div className="public-gis-message"><LoadingState label="Loading map…" inline /></div>}>
+                                <PublicGISMap
+                                    landingMode
+                                    filters={{ types, dogs, cats, days }}
+                                    onCounts={setCounts}
+                                    onUnavailable={() => setIsMapUnavailable(true)}
+                                />
+                            </Suspense>
+                        )}
+                    </div>
+
+                    {counts && <p className="gis-map-summary">{mapSummary(counts, types)}</p>}
                 </>
             )}
         </section>
