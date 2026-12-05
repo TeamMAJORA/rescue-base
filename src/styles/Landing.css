@@ -1117,15 +1117,6 @@
 }
 
 /* ===== Help without adopting ===== */
-.needs-account-note {
-    margin: 14px 0 0;
-    text-align: center;
-    font-family: "Karma", serif;
-    font-size: 13px;
-    color: var(--brown);
-    opacity: 0.8;
-}
-
 /* Drop-off and online cards side by side (stacked on phones) */
 .give-cards {
     width: min(880px, 100%);
@@ -1962,5 +1953,62 @@
     /* The map gets most of the screen (beats the 360px rule in PublicGIS.css, which loads later) */
     .gis-section .gis-map-container {
         height: 430px;
+    }
+}
+
+/* ===== Help without adopting, Dec 2026: card width, one-method label, copy button, readable small text ===== */
+/* Each card at most 420px, centred: a lone card no longer stretches into a mostly empty band */
+.give-cards {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 420px));
+    justify-content: center;
+}
+
+/* Only one payment method: a plain label instead of a tab with nothing to switch to */
+.donate-online-method {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--brown);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.donate-copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-top: 10px;
+    padding: 0 14px;
+    border: 1px solid var(--yellow);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--yellow);
+    font-family: "Karma", serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.donate-copy:hover {
+    background: rgba(255, 253, 244, 0.08);
+}
+
+/* Nothing in this section under 12px */
+.give-card-label,
+.needs-priority,
+.donate-online-tabs button,
+.donate-online-account span {
+    font-size: 12px;
+}
+
+.donate-online-account span {
+    display: block;
+}
+
+@media (max-width: 700px) {
+    .donate-copy {
+        min-height: 44px;
     }
 }
