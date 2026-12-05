@@ -27,15 +27,6 @@ const TIME_FILTERS = [
 
 const REPORT_ACTIONS = ["Report a lost pet", "Report a found pet", "Report a stray"];
 
-// "Showing 12 animal reports · 1 shelter · 3 clinics" (only the kinds that are switched on)
-function mapSummary(counts, types) {
-    const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-    const parts = [`Showing ${plural(counts.shownReports, "animal report")}`];
-    if (types.includes("shelter") && counts.shelter) parts.push(plural(counts.shelter, "shelter"));
-    if (types.includes("clinic") && counts.clinic) parts.push(plural(counts.clinic, "clinic"));
-    return parts.join(" · ");
-}
-
 export default function GISSection({ onSignup }) {
     const sectionRef = useRef(null);
     const [isNearScreen, setIsNearScreen] = useState(false);
@@ -90,7 +81,6 @@ export default function GISSection({ onSignup }) {
                     </button>
                 ))}
             </div>
-            <p className="gis-report-note">A free account is needed to send a report.</p>
 
             {isMapUnavailable ? (
                 <p className="gis-unavailable">
@@ -165,7 +155,6 @@ export default function GISSection({ onSignup }) {
                         )}
                     </div>
 
-                    {counts && <p className="gis-map-summary">{mapSummary(counts, types)}</p>}
                 </>
             )}
         </section>

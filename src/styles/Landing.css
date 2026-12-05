@@ -749,17 +749,6 @@
     transform: translateY(-1px);
 }
 
-.gis-report-note {
-    position: relative;
-    z-index: 4;
-    margin: 10px 0 0;
-    text-align: center;
-    font-family: "Karma", serif;
-    font-size: 13px;
-    color: var(--brown);
-    opacity: 0.8;
-}
-
 .gis-unavailable {
     position: relative;
     z-index: 4;
@@ -1918,17 +1907,6 @@
     position: static;
     transform: none;
     box-shadow: none;
-}
-
-.gis-map-summary {
-    position: relative;
-    z-index: 4;
-    width: min(1010px, 100%);
-    margin: 10px auto 0;
-    font-family: "Karma", serif;
-    font-size: 13px;
-    color: var(--brown);
-    text-align: center;
 }
 
 @media (max-width: 700px) {
