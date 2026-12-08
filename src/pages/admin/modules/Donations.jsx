@@ -106,6 +106,7 @@ const emptyDonationForm = {
     otherUnit: "",
     deliveryMethod: "Drop-off",
     preferredDate: "",
+    showNamePublicly: false,
 };
 
 const emptyMethodForm = {
@@ -433,6 +434,7 @@ export default function Donations() {
                 paymentReference: money ? donationForm.paymentReference.trim() : "",
                 quantity: money ? 1 : Number(donationForm.quantity || 1),
                 notes: buildNotes(donationForm),
+                showNamePublicly: donationForm.showNamePublicly,
                 adminName: savedUser.name || savedUser.username || "Admin User",
                 adminEmail: savedUser.email || "admin",
             };
@@ -508,6 +510,36 @@ export default function Donations() {
             console.error("Update donation status error:", error);
             setMessage("Server error while updating donation status.");
             return false;
+        }
+    }
+
+    // Adds or removes a donor on the home page's thank-you wall (only with the donor's OK)
+    async function handleToggleThankYouWall(donation) {
+        const showNamePublicly = !donation.showNamePublicly;
+        try {
+            setMessage("");
+            const response = await fetch(`${API}/api/donations/${donation._id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                    "ngrok-skip-browser-warning": "true",
+                },
+                body: JSON.stringify({ showNamePublicly }),
+            });
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                setMessage(data.message || "Couldn't update the thank-you wall.");
+                return;
+            }
+
+            setViewingDonation((current) => (current?._id === donation._id ? data.donation : current));
+            fetchDonations();
+            setMessage(data.message);
+        } catch (error) {
+            console.error("Thank-you wall update error:", error);
+            setMessage("Server error while updating the thank-you wall.");
         }
     }
 
@@ -1005,6 +1037,18 @@ export default function Donations() {
                         </label>
                     </div>
 
+                    <label className="dl-wall-check">
+                        <input
+                            type="checkbox"
+                            checked={donationForm.showNamePublicly}
+                            onChange={(e) => setField("showNamePublicly", e.target.checked)}
+                        />
+                        <span>
+                            <b>Thank this donor on the home page</b>
+                            Only if the donor agreed. Shows their first name, last initial and what they gave once it's received.
+                        </span>
+                    </label>
+
                     {message && <p className={`gs-alert ${messageTone}`}>{message}</p>}
 
                     <div className="dl-form-foot">
@@ -1379,6 +1423,26 @@ export default function Donations() {
                                         <dd>{donation.createdByName || "—"}</dd>
                                     </div>
                                 </dl>
+
+                                <h4>Thank-you wall</h4>
+                                <div className="dl-wall-row">
+                                    <p>
+                                        {donation.showNamePublicly
+                                            ? status === "received"
+                                                ? "Shown on the home page."
+                                                : "Will show on the home page once it's received."
+                                            : "Not shown on the home page."}
+                                    </p>
+                                    {(isAdmin() || isStaff()) && status !== "cancelled" && (
+                                        <button
+                                            type="button"
+                                            className="dl-btn small"
+                                            onClick={() => handleToggleThankYouWall(donation)}
+                                        >
+                                            {donation.showNamePublicly ? "Remove from wall" : "Add to wall"}
+                                        </button>
+                                    )}
+                                </div>
 
                                 {noteText && (
                                     <>

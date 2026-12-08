@@ -1244,3 +1244,41 @@
 
 /* "Other" method name: full row under Method name / Method type */
 .dl-pm-side .dl-field-wide { grid-column: 1 / -1; }
+
+/* Thank-you wall: checkbox on the record form, and the add/remove row in the details window */
+.dl-wall-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 12px 0 4px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--amber-soft);
+    font-size: 13px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.dl-wall-check input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.dl-wall-check b {
+    display: block;
+    font-size: 14px;
+}
+
+.dl-wall-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dl-wall-row p {
+    margin: 0;
+    font-size: 14px;
+}
